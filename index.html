@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Candela</title>
+<meta name="claude:search" content="A personal book notes app. Books sit on a map of themes and topics, with notes, chapter summaries, mind maps, reflections and word search.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Candela"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#161714" media="(prefers-color-scheme:dark)"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="view"></main>
+<div id="sync" aria-live="polite"><span id="dottext"></span><i id="dot" data-k="off"></i></div>
+<nav aria-label="Main"><a href="#map" data-p="map">Map</a><a href="#books" data-p="books">Books</a><a href="#options" data-p="options">Options</a></nav>
+<div id="over" hidden></div><div id="toast" role="status" hidden></div><button id="update" class="btn pri" hidden>Update the app</button>
+<script type="module" src="app.js"></script>
+</body>
+</html>

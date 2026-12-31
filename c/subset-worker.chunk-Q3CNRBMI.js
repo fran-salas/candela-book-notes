@@ -1,0 +1,2 @@
+self.EXCALIDRAW_ASSET_PATH??=new URL("./",document.baseURI).href;
+import{a as r,c as e}from"./chunk-QOVKQU42.js";import"./chunk-KFNFWA4D.js";import"./chunk-OZUULB5V.js";import"./chunk-ITIEKRXH.js";var i=import.meta.url?new URL(import.meta.url):void 0;typeof window>"u"&&typeof self<"u"&&(self.onmessage=async a=>{if(a.data.command===r.Subset){let t=await e(a.data.arrayBuffer,a.data.codePoints);self.postMessage(t,{transfer:[t]})}});export{i as WorkerUrl};
