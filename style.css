@@ -127,3 +127,5 @@ nav a[aria-current]{color:var(--acc);background:var(--fill);font-weight:650}
 @media (min-width:900px){.branches{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));overflow:visible;margin:0;padding:4px 0}.branch{width:auto}}
 .track i{min-width:0}
 .item p a{overflow-wrap:anywhere}.item>small{margin-bottom:2px}blockquote{font-style:normal;border-left-color:var(--acc)}.meta dd{overflow-wrap:anywhere}
+.subh{margin:22px 0 6px;font-size:1rem}.headline{display:flex;gap:12px;justify-content:space-between;align-items:baseline;margin-top:20px}.headline h3{margin:0;font-size:1rem}
+.chead .more{white-space:nowrap;flex:none}
