@@ -126,3 +126,4 @@ nav a[aria-current]{color:var(--acc);background:var(--fill);font-weight:650}
 .branches{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 20px 12px;scroll-padding:20px;scrollbar-width:none}.branch{flex:none;width:min(82%,340px);scroll-snap-align:start;margin:0}.branch h3{margin:0;font-size:1.12rem;font-weight:650}.branch .stops{margin-top:16px}
 @media (min-width:900px){.branches{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));overflow:visible;margin:0;padding:4px 0}.branch{width:auto}}
 .track i{min-width:0}
+.item p a{overflow-wrap:anywhere}.item>small{margin-bottom:2px}blockquote{font-style:normal;border-left-color:var(--acc)}.meta dd{overflow-wrap:anywhere}
