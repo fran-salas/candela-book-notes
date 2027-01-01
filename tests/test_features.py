@@ -68,6 +68,8 @@ try:
         ok("Lives" not in names and "Survivors" not in names, "old names gone")
         g.goto(U + "#book/book-atomic/notes")
         g.wait_for_selector(".chapter")
+        ok(not g.locator(".item").first.is_visible(), "chapters start closed")
+        helpers.open_chapters(g)
         ok("old note kept" in g.locator(".chapter").first.inner_text(), "old note is in chapter 1")
         ok(g.locator(".tabs a").count() == 2, "2 tabs")
         ok(g.locator("nav a").count() == 3, "no Add in bottom bar")
@@ -108,6 +110,7 @@ try:
         g.fill("#ctext", "second")
         g.click("#csave")
         g.wait_for_selector('h2:has-text("Chapter 2 · Second part")')
+        helpers.open_chapters(g)
         ok(
             "first" in g.locator(".chapter").nth(0).inner_text()
             and "second" in g.locator(".chapter").nth(1).inner_text(),

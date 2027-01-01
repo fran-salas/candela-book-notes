@@ -190,6 +190,7 @@ try:
             "the choice is remembered",
         )
         page.goto(URL + "#book/book-river/notes")
+        helpers.open_chapters(page)
         page.click('.item:has-text("lowest place") .more')
         page.click(".editing .d")
         page.wait_for_selector("text=Deleted.")

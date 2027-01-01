@@ -60,6 +60,7 @@ try:
         items += [
             {"id": f"n{i}", "k": "note", "text": f"note {i}", "chap": "c1", "ts": 10 + i} for i in range(30)
         ]
+        items.append({"id": "q", "k": "quote", "text": "SHORT HEADING", "head": True, "loc": 7, "chap": "c1", "ts": 5})
         book = {"id": "book-ch", "type": "book", "title": "Numbered", "ts": {"title": 1}, "items": items}
         path = helpers.tmp("book.json")
         json.dump({"app": "book-notes", "version": 1, "records": [book]}, open(path, "w"))
@@ -70,9 +71,26 @@ try:
         page.wait_for_selector(".chapter")
         names = page.locator(".chapter h2").all_inner_texts()
         ok(names == ["My notes", "Chapter 7 · Real number"], f"numbers come from the book: {names}")
-        ok(page.locator(".item").count() == 8, "long chapters start short")
-        page.click("[data-act=showall]")
-        ok(page.locator(".item").count() == 30, "and open in full")
+        shown = page.locator(".item:visible")
+        ok(shown.count() == 0 and page.locator(".count").all_inner_texts() == ["0", "31"], "closed, with a count")
+        ok(not page.locator("[data-act=editchapter]").first.is_visible(), "no summary button while closed")
+        page.locator(".chead").nth(1).click()
+        ok(shown.count() == 31, "a click opens the whole chapter")
+        ok(page.locator(".chapter.open .item:not(.card)").count() == 0, "every note is the same card")
+        ok("SHORT HEADING" in page.locator(".card blockquote").first.inner_text(), "a heading too")
+        ok("Location 7" in page.locator(".chapter.open").inner_text(), "with its place in the book")
+        page.locator(".chapter.open [data-act=editchapter]").click()
+        page.fill(".cedit textarea", "The main point")
+        page.click(".cedit .s")
+        page.wait_for_selector(".summary:visible")
+        ok(shown.count() == 31, "still open after saving its summary")
+        page.evaluate("scrollTo(0, 3000)")
+        page.wait_for_selector("#up.on")
+        page.click("#up")
+        page.wait_for_function("scrollY === 0")
+        ok(True, "the button goes back to the top")
+        page.locator(".chapter.open h2 button").press("Enter")
+        ok(shown.count() == 0, "and closes again, also with the keyboard")
 
         section("Mind map from notes")
         long = (

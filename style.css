@@ -1520,21 +1520,6 @@ blockquote {
 .meta dd {
   overflow-wrap: anywhere;
 }
-.subh {
-  margin: 22px 0 6px;
-  font-size: 1rem;
-}
-.headline {
-  display: flex;
-  gap: 12px;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-top: 20px;
-}
-.headline h3 {
-  margin: 0;
-  font-size: 1rem;
-}
 .chead .more {
   white-space: nowrap;
   flex: none;
@@ -1597,4 +1582,109 @@ blockquote {
 .krow li small {
   display: inline;
   margin-left: 4px;
+}
+
+/* ---------- chapters that open and close ---------- */
+.chapter .chead {
+  align-items: center;
+  margin-top: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.chapter.open .chead {
+  margin-bottom: 12px;
+}
+.chapter.open {
+  margin-bottom: 26px;
+}
+.chead h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.chead h2 button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.chead h2 button::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 3px;
+  border: solid var(--mute);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  transition: transform 0.18s;
+}
+.chapter.open h2 button::before {
+  transform: translateY(-2px) rotate(135deg);
+}
+.count {
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.chapter.open .count,
+.chapter:not(.open) .chead .more {
+  display: none;
+}
+
+#up {
+  position: fixed;
+  z-index: 4;
+  right: 16px;
+  bottom: calc(100px + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    0 0 0 0.5px rgba(128, 128, 128, 0.28),
+    0 6px 20px rgba(0, 0, 0, 0.16);
+  color: var(--acc);
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.18s,
+    visibility 0.18s;
+}
+#up.on {
+  visibility: visible;
+  opacity: 1;
+}
+body.lock #up,
+body:has(.kbar) #up {
+  display: none;
+}
+#up svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  #up,
+  .chead h2 button::before {
+    transition: none;
+  }
 }

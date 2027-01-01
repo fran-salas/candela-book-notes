@@ -537,10 +537,11 @@ const linkify = (t) =>
     /https?:\/\/[^\s<]+/g,
     (u) => `<a href="${u}" target="_blank" rel="noopener">${u.length > 60 ? u.slice(0, 57) + '…' : u}</a>`,
   );
-const FEW = 8,
-  opened = new Set();
+// Chapters are closed until you open them. The ones you opened stay open while the app is open.
+const opened = new Set();
+const place = (i) => i.title || (i.k === 'quote' && i.loc ? 'Location ' + i.loc : '');
 const card = (i, b) =>
-  `<article class="${i.head ? 'item headline' : 'card item'}" data-item="${i.id}">${i.title ? (i.k === 'quote' && !i.head ? `<small>${esc(i.title)}</small>` : '') : ''}${i.k === 'pic' ? `<img data-pic="${esc(i.pic)}" alt="${esc(i.text || 'Picture from ' + b.title)}">` : ''}${i.head ? `<h3>${esc(i.text)}</h3>` : i.k === 'quote' ? `<blockquote>${esc(i.text)}</blockquote>` : i.text ? `<p>${linkify(i.text)}</p>` : ''}<button class="more" data-act="edititem" data-id="${i.id}" aria-label="Edit this">Edit</button></article>`;
+  `<article class="card item" data-item="${i.id}">${place(i) ? `<small>${esc(place(i))}</small>` : ''}${i.k === 'pic' ? `<img data-pic="${esc(i.pic)}" alt="${esc(i.text || 'Picture from ' + b.title)}">` : ''}${i.k === 'quote' ? `<blockquote>${esc(i.text)}</blockquote>` : i.text ? `<p>${linkify(i.text)}</p>` : ''}<button class="more" data-act="edititem" data-id="${i.id}" aria-label="Edit this">Edit</button></article>`;
 async function loadPics() {
   for (const im of $$('img[data-pic]')) {
     const w = await db.get('big', im.dataset.pic);
@@ -599,24 +600,14 @@ function notesTab(b) {
     <div class="acts"><button class="btn pri" id="csave">Save note</button><label class="btn">Add picture<input type="file" id="cpic" accept="image/*" multiple hidden></label></div></div>` +
     l
       .map((c, n) => {
-        const mine = notes.filter((i) => chapterOf(i, l) === c.id),
-          all = opened.has(c.id) || mine.length <= FEW + 2 || mine.some((i) => i.id === flash);
-        return `<section class="chapter" data-item="${c.id}"><header class="chead"><h2>${esc(chapterName(c, n, l))}</h2><button class="more" data-act="editchapter" data-id="${c.id}">${c.text ? 'Edit' : 'Add summary'}</button></header>
-     ${c.text ? `<p class="summary">${esc(c.text)}</p>` : ''}<div class="cedit"></div>${
-       mine
-         .slice(0, all ? mine.length : FEW)
-         .map(
-           (i, j, a) =>
-             (i.k === 'note' && i.title && i.title !== a[j - 1]?.title
-               ? `<h3 class="subh">${esc(i.title)}</h3>`
-               : '') + card(i, b),
-         )
-         .join('') +
-         (all
-           ? ''
-           : `<button class="btn" data-act="showall" data-id="${c.id}">Show all ${mine.length}</button>`) ||
-       '<p class="mute">No notes yet.</p>'
-     }</section>`;
+        const mine = notes.filter((i) => chapterOf(i, l) === c.id);
+        // a search result opens the chapter it is in
+        if (flash && (c.id === flash || mine.some((i) => i.id === flash))) opened.add(c.id);
+        const open = opened.has(c.id);
+        return `<section class="chapter${open ? ' open' : ''}" data-item="${c.id}"><header class="chead" data-act="toggle" data-id="${c.id}"><h2><button aria-expanded="${open}" aria-controls="in-${c.id}">${esc(chapterName(c, n, l))}</button></h2><span class="count" aria-label="${mine.length} note${mine.length === 1 ? '' : 's'}">${mine.length}</span><button class="more" data-act="editchapter" data-id="${c.id}">${c.text ? 'Edit' : 'Add summary'}</button></header>
+     <div class="inside" id="in-${c.id}" ${open ? '' : 'hidden'}>${c.text ? `<p class="summary">${esc(c.text)}</p>` : ''}<div class="cedit"></div>${
+       mine.map((i) => card(i, b)).join('') || '<p class="mute">No notes yet.</p>'
+     }</div></section>`;
       })
       .join('');
   const t = $('#ctext'),
@@ -663,6 +654,7 @@ function notesTab(b) {
       if (text) await commit(b.id, (r) => setItem(r, { id: db.uid(), k: 'note', text, chap }));
       draft.set(b.id + 'note', '');
       draft.set(b.id + 'chap', chap);
+      opened.add(chap);
       composing = null;
       t.blur();
       h.blur();
@@ -674,6 +666,7 @@ function notesTab(b) {
   $('#cpic').onchange = async (e) => {
     const chap = await target();
     draft.set(b.id + 'chap', chap);
+    opened.add(chap);
     for (const f of e.target.files)
       try {
         const data = await shrink(f),
@@ -1585,7 +1578,9 @@ const acts = {
     $('.s', el).onclick = async () => {
       const text = t.value.trim();
       if (!text && i.k !== 'pic') return t.focus();
-      await commit(b.id, (r) => setItem(r, { id: i.id, text, chap: $('.ec', el).value }));
+      const chap = $('.ec', el).value;
+      await commit(b.id, (r) => setItem(r, { id: i.id, text, chap }));
+      opened.add(chap);
       end();
     };
     $('.d', el).onclick = async () => {
@@ -1649,11 +1644,13 @@ const acts = {
       topicsPage();
     });
   },
-  showall(e) {
-    opened.add(e.dataset.id);
-    const y = scrollY;
-    render();
-    scrollTo(0, y);
+  toggle(e) {
+    const sec = e.closest('.chapter'),
+      open = !opened.has(e.dataset.id);
+    open ? opened.add(e.dataset.id) : opened.delete(e.dataset.id);
+    sec.classList.toggle('open', open);
+    $('.inside', sec).hidden = !open;
+    $('h2 button', sec).setAttribute('aria-expanded', open);
   },
   link() {
     const b = cur(),
@@ -1768,6 +1765,11 @@ addEventListener('resize', () => {
     if ($('#map')) refresh();
   }, 150);
 });
+
+const up = $('#up');
+addEventListener('scroll', () => up.classList.toggle('on', scrollY > innerHeight), { passive: true });
+up.onclick = () =>
+  scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 
 /* ---------- start ---------- */
 (async () => {

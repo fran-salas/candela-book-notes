@@ -415,7 +415,7 @@ export function plan(k, book, now) {
         .id;
     return chapter('loose', 'Kindle highlights').id;
   };
-  const put = (c, t, x = {}) => {
+  const put = (c, t) => {
     add.push({
       id: t.nid,
       k: c.kind,
@@ -425,7 +425,6 @@ export function plan(k, book, now) {
       ...(c.kind === 'quote' && (c.page || c.loc)
         ? { title: c.page ? 'Page ' + c.page : 'Location ' + c.loc }
         : {}),
-      ...x,
     });
     fresh++;
   };
@@ -444,19 +443,19 @@ export function plan(k, book, now) {
     if (h) {
       const ch = chapter(h.key, h.title, h.again ? NaN : h.n);
       now_ = ch.id;
-      for (const p of waiting) put(p.c, p.t, { head: true, title: '' });
+      for (const p of waiting) put(p.c, p.t);
       waiting = [];
       // the lines highlighted together with the heading are kept as a highlight
       if (ch.isNew && h.rest.length > h.s.length + 12 && !t.same) put(c, t);
       return;
     }
     if (parts.has(i)) {
-      // shown as a headline above the chapter that follows
+      // the name of a part: goes to the chapter that follows
       if (t.same) already++;
       else waiting.push({ c, t });
       return;
     }
-    for (const p of waiting) put(p.c, p.t, { head: true, title: '' });
+    for (const p of waiting) put(p.c, p.t);
     waiting = [];
     now_ = filed(t) || now_;
     if (t.same) already++;
@@ -464,17 +463,10 @@ export function plan(k, book, now) {
       update.push({ id: t.shorter.i.id, text: c.text });
       fresh++;
     } else {
-      const caps =
-        c.kind === 'quote' &&
-        c.text.length > 8 &&
-        c.text.length < 100 &&
-        c.text === c.text.toUpperCase() &&
-        /\p{Lu}{3}/u.test(c.text) &&
-        / /.test(c.text);
-      put(c, t, caps ? { head: true, title: '' } : {});
+      put(c, t);
     }
   });
-  for (const p of waiting) put(p.c, p.t, { head: true, title: '' });
+  for (const p of waiting) put(p.c, p.t);
   // no empty chapters: only the ones that received something
   const used = new Set(add.map((i) => i.chap));
   return {

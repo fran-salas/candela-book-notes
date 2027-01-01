@@ -29,6 +29,13 @@ def serve(folder, port):
     return server
 
 
+def open_chapters(page):
+    """Chapters start closed: opens them all."""
+    page.wait_for_selector(".chapter")
+    while page.locator(".chapter:not(.open) .chead").count():
+        page.locator(".chapter:not(.open) .chead").first.click()
+
+
 def tmp(name):
     return os.path.join(tempfile.mkdtemp(), name)
 

@@ -57,6 +57,7 @@ with sync_playwright() as p:
     expect(page.get_by_text("My own book")).to_have_count(0)
     shot(page, "shelves")
     page.goto(URL + "?demo#book/demo-meditations/notes")
+    page.locator(".chead").first.click()
     expect(page.get_by_text("He is writing to himself")).to_be_visible()
     shot(page, "book")
     page.goto(URL + "?demo#track/demo-track-live")

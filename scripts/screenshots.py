@@ -61,12 +61,15 @@ with sync_playwright() as p:
     phone = device(390, 844, 2)
     night = device(390, 844, 2, "dark")
 
+    def reading(g):
+        g.locator(".chead").first.click()
+
     compose(
         "hero",
         1400,
         860,
         framed(shot(pc, "map", "#map svg"), "pc")
-        + framed(shot(phone, "book/book-voss/notes", ".chapter"), "phone over"),
+        + framed(shot(phone, "book/book-voss/notes", ".chapter", reading), "phone over"),
     )
     compose(
         "map-theme",
@@ -119,7 +122,7 @@ with sync_playwright() as p:
         1100,
         720,
         framed(shot(phone, "kindle", "#kact", choose), "phone")
-        + framed(shot(phone, "book/book-voss/notes", ".chapter"), "phone")
+        + framed(shot(phone, "book/book-voss/notes", ".chapter", reading), "phone")
         + framed(shot(phone, "book/book-prometheus/notes", ".chapter", writing), "phone"),
     )
     compose(

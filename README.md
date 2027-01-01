@@ -43,7 +43,7 @@ Candela keeps them together and shows **how your books connect**. One book can b
 
 - **A map, not a list.** Themes sit on a circle. The bigger the circle, the more books. The thicker the line, the more books two themes share.
 - **Shelves.** One shelf per theme, with filters by status.
-- **Notes by chapter.** Write in your own words, add pictures and a short summary of each chapter.
+- **Notes by chapter.** Chapters open with a tap. Write in your own words, add pictures and a short summary of each chapter.
 - **Search any word** in every note, title and mind map. Accents don't matter.
 
 <img src="docs/images/kindle.png" alt="Checking a Kindle import, the notes of a book by chapter, and writing a new note">
