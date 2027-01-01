@@ -1,747 +1,695 @@
 {
- "app": "book-notes",
- "version": 1,
- "records": [
-  {
-   "id": "demo-meditations",
-   "type": "book",
-   "title": "Meditations",
-   "author": "Marcus Aurelius",
-   "topics": [
-    "meaning",
-    "phil"
-   ],
-   "status": "Read",
-   "rating": 5,
-   "started": "2026-01-05",
-   "finished": "2026-01-24",
-   "pages": 254,
-   "big": "You control your judgements, not events, and that is enough to live well.",
-   "changed": "I notice the story I add to a fact before I react to it.",
-   "action": "Write three lines every evening: what happened, what I added, what I will let go.",
-   "links": [
+  "app": "book-notes",
+  "version": 1,
+  "records": [
     {
-     "id": "demo-walden",
-     "why": "Both strip life down to what matters, one from a palace and one from a cabin."
-    }
-   ],
-   "items": [
-    {
-     "id": "demo-meditations-ch1",
-     "k": "chapter",
-     "title": "Book 2 · Mornings",
-     "text": "A reminder to expect difficult people, and to meet them without resentment.",
-     "ts": 1700000000000,
-     "made": 1700000000000
-    },
-    {
-     "id": "demo-meditations-ch1-n1",
-     "k": "note",
-     "text": "Preparing for friction in advance takes most of the sting out of it.",
-     "chap": "demo-meditations-ch1",
-     "ts": 1700000001000,
-     "made": 1700000001000
-    },
-    {
-     "id": "demo-meditations-ch1-n2",
-     "k": "note",
-     "text": "He is writing to himself, not to readers. That is why it sounds so direct.",
-     "chap": "demo-meditations-ch1",
-     "ts": 1700000002000,
-     "made": 1700000002000
-    },
-    {
-     "id": "demo-meditations-ch2",
-     "k": "chapter",
-     "title": "Book 4 · The inner retreat",
-     "text": "Calm is something you go back to, not a place you travel to.",
-     "ts": 1700000003000,
-     "made": 1700000003000
-    },
-    {
-     "id": "demo-meditations-ch2-n1",
-     "k": "note",
-     "text": "Two minutes of quiet can do the work of a holiday if the mind is in order.",
-     "chap": "demo-meditations-ch2",
-     "ts": 1700000004000,
-     "made": 1700000004000
-    }
-   ],
-   "ts": {
-    "title": 1700000000000,
-    "author": 1700000000000,
-    "topics": 1700000000000,
-    "status": 1700000000000,
-    "rating": 1700000000000,
-    "started": 1700000000000,
-    "finished": 1700000000000,
-    "pages": 1700000000000,
-    "big": 1700000000000,
-    "changed": 1700000000000,
-    "action": 1700000000000,
-    "links": 1700000000000
-   }
-  },
-  {
-   "id": "demo-walden",
-   "type": "book",
-   "title": "Walden",
-   "author": "Henry David Thoreau",
-   "topics": [
-    "meaning",
-    "phil"
-   ],
-   "status": "Read",
-   "rating": 4,
-   "started": "2026-02-02",
-   "finished": "2026-03-01",
-   "pages": 352,
-   "big": "The cost of a thing is the amount of life you exchange for it.",
-   "changed": "I price purchases in hours now, not in euros.",
-   "action": "List what I own and have not used this year.",
-   "links": [],
-   "items": [
-    {
-     "id": "demo-walden-ch1",
-     "k": "chapter",
-     "title": "Economy",
-     "text": "Most of what we call necessary is habit.",
-     "ts": 1700000100000,
-     "made": 1700000100000
-    },
-    {
-     "id": "demo-walden-ch1-n1",
-     "k": "note",
-     "text": "He counts every expense of the cabin. The accounting is the argument.",
-     "chap": "demo-walden-ch1",
-     "ts": 1700000101000,
-     "made": 1700000101000
-    },
-    {
-     "id": "demo-walden-ch2",
-     "k": "chapter",
-     "title": "Solitude",
-     "text": "Being alone and being lonely are different things.",
-     "ts": 1700000102000,
-     "made": 1700000102000
-    },
-    {
-     "id": "demo-walden-ch2-n1",
-     "k": "note",
-     "text": "Attention makes a small place large.",
-     "chap": "demo-walden-ch2",
-     "ts": 1700000103000,
-     "made": 1700000103000
-    }
-   ],
-   "ts": {
-    "title": 1700000000000,
-    "author": 1700000000000,
-    "topics": 1700000000000,
-    "status": 1700000000000,
-    "rating": 1700000000000,
-    "started": 1700000000000,
-    "finished": 1700000000000,
-    "pages": 1700000000000,
-    "big": 1700000000000,
-    "changed": 1700000000000,
-    "action": 1700000000000,
-    "links": 1700000000000
-   }
-  },
-  {
-   "id": "demo-origin",
-   "type": "book",
-   "title": "On the Origin of Species",
-   "author": "Charles Darwin",
-   "topics": [
-    "bio",
-    "scientists"
-   ],
-   "status": "Read",
-   "rating": 5,
-   "started": "2026-03-08",
-   "finished": "2026-04-19",
-   "pages": 502,
-   "big": "Small inherited differences, filtered over a very long time, are enough to explain the variety of life.",
-   "changed": "I look for the slow process behind things that seem designed.",
-   "action": "Explain natural selection to a friend in two minutes, without jargon.",
-   "links": [
-    {
-     "id": "demo-wealth",
-     "why": "Order without a planner: markets in one, species in the other."
-    }
-   ],
-   "items": [
-    {
-     "id": "demo-origin-ch1",
-     "k": "chapter",
-     "title": "Variation under domestication",
-     "text": "Starts with pigeons, because readers already accept that breeders change animals.",
-     "ts": 1700000200000,
-     "made": 1700000200000
-    },
-    {
-     "id": "demo-origin-ch1-n1",
-     "k": "note",
-     "text": "Clever structure: begin with what nobody disputes, then extend it.",
-     "chap": "demo-origin-ch1",
-     "ts": 1700000201000,
-     "made": 1700000201000
-    },
-    {
-     "id": "demo-origin-ch2",
-     "k": "chapter",
-     "title": "Difficulties of the theory",
-     "text": "He lists the strongest objections himself.",
-     "ts": 1700000202000,
-     "made": 1700000202000
-    },
-    {
-     "id": "demo-origin-ch2-n1",
-     "k": "note",
-     "text": "Raising your own counter-arguments builds more trust than hiding them.",
-     "chap": "demo-origin-ch2",
-     "ts": 1700000203000,
-     "made": 1700000203000
-    }
-   ],
-   "ts": {
-    "title": 1700000000000,
-    "author": 1700000000000,
-    "topics": 1700000000000,
-    "status": 1700000000000,
-    "rating": 1700000000000,
-    "started": 1700000000000,
-    "finished": 1700000000000,
-    "pages": 1700000000000,
-    "big": 1700000000000,
-    "changed": 1700000000000,
-    "action": 1700000000000,
-    "links": 1700000000000
-   }
-  },
-  {
-   "id": "demo-wealth",
-   "type": "book",
-   "title": "The Wealth of Nations",
-   "author": "Adam Smith",
-   "topics": [
-    "econ",
-    "glob"
-   ],
-   "status": "Learning pending",
-   "rating": 4,
-   "started": "2026-04-25",
-   "finished": "2026-06-30",
-   "pages": 1264,
-   "big": "Specialisation and exchange create wealth, as long as no one can rig the exchange.",
-   "changed": "Smith is far more suspicious of merchants than his reputation suggests.",
-   "action": "Read Book V again, on what the state should provide.",
-   "links": [],
-   "items": [
-    {
-     "id": "demo-wealth-ch1",
-     "k": "chapter",
-     "title": "Book I · Division of labour",
-     "text": "The pin factory: ten people who specialise make far more than ten who do not.",
-     "ts": 1700000300000,
-     "made": 1700000300000
-    },
-    {
-     "id": "demo-wealth-ch1-n1",
-     "k": "note",
-     "text": "Productivity comes from organisation before it comes from machines.",
-     "chap": "demo-wealth-ch1",
-     "ts": 1700000301000,
-     "made": 1700000301000
-    },
-    {
-     "id": "demo-wealth-ch1-n2",
-     "k": "note",
-     "text": "The size of the market limits how far you can specialise.",
-     "chap": "demo-wealth-ch1",
-     "ts": 1700000302000,
-     "made": 1700000302000
-    }
-   ],
-   "ts": {
-    "title": 1700000000000,
-    "author": 1700000000000,
-    "topics": 1700000000000,
-    "status": 1700000000000,
-    "rating": 1700000000000,
-    "started": 1700000000000,
-    "finished": 1700000000000,
-    "pages": 1700000000000,
-    "big": 1700000000000,
-    "changed": 1700000000000,
-    "action": 1700000000000,
-    "links": 1700000000000
-   }
-  },
-  {
-   "id": "demo-quixote",
-   "type": "book",
-   "title": "Don Quixote",
-   "author": "Miguel de Cervantes",
-   "topics": [
-    "post",
-    "classic"
-   ],
-   "status": "Reading",
-   "rating": 5,
-   "started": "2026-11-02",
-   "finished": "",
-   "pages": 1072,
-   "big": "",
-   "changed": "",
-   "action": "",
-   "links": [
-    {
-     "id": "demo-frankenstein",
-     "why": "Two stories about what reading does to a person."
-    }
-   ],
-   "items": [
-    {
-     "id": "demo-quixote-ch1",
-     "k": "chapter",
-     "title": "Part One",
-     "text": "A reader loses himself in books and decides to live in one.",
-     "ts": 1700000400000,
-     "made": 1700000400000
-    },
-    {
-     "id": "demo-quixote-ch1-n1",
-     "k": "note",
-     "text": "Sancho sees windmills and goes along anyway. That is friendship.",
-     "chap": "demo-quixote-ch1",
-     "ts": 1700000401000,
-     "made": 1700000401000
-    },
-    {
-     "id": "demo-quixote-ch1-n2",
-     "k": "note",
-     "text": "The narrator keeps doubting his own sources. It feels very modern.",
-     "chap": "demo-quixote-ch1",
-     "ts": 1700000402000,
-     "made": 1700000402000
-    },
-    {
-     "id": "demo-quixote-ch2",
-     "k": "chapter",
-     "title": "Part Two",
-     "text": "The characters have read Part One, and know they are famous.",
-     "ts": 1700000403000,
-     "made": 1700000403000
-    }
-   ],
-   "ts": {
-    "title": 1700000000000,
-    "author": 1700000000000,
-    "topics": 1700000000000,
-    "status": 1700000000000,
-    "rating": 1700000000000,
-    "started": 1700000000000,
-    "finished": 1700000000000,
-    "pages": 1700000000000,
-    "big": 1700000000000,
-    "changed": 1700000000000,
-    "action": 1700000000000,
-    "links": 1700000000000
-   }
-  },
-  {
-   "id": "demo-frankenstein",
-   "type": "book",
-   "title": "Frankenstein",
-   "author": "Mary Shelley",
-   "topics": [
-    "scifi",
-    "classic"
-   ],
-   "status": "Read",
-   "rating": 5,
-   "started": "2026-07-04",
-   "finished": "2026-07-15",
-   "pages": 280,
-   "big": "The crime is not making the creature, it is abandoning him.",
-   "changed": "Responsibility starts after the launch, not before it.",
-   "action": "Ask of any project: who looks after this once it works?",
-   "links": [
-    {
-     "id": "demo-timemachine",
-     "why": "Early science fiction as a question about society."
-    }
-   ],
-   "items": [
-    {
-     "id": "demo-frankenstein-ch1",
-     "k": "chapter",
-     "title": "The creature's story",
-     "text": "He learns language and kindness by watching a family that will never accept him.",
-     "ts": 1700000500000,
-     "made": 1700000500000
-    },
-    {
-     "id": "demo-frankenstein-ch1-n1",
-     "k": "note",
-     "text": "He is the most articulate person in the book.",
-     "chap": "demo-frankenstein-ch1",
-     "ts": 1700000501000,
-     "made": 1700000501000
-    }
-   ],
-   "ts": {
-    "title": 1700000000000,
-    "author": 1700000000000,
-    "topics": 1700000000000,
-    "status": 1700000000000,
-    "rating": 1700000000000,
-    "started": 1700000000000,
-    "finished": 1700000000000,
-    "pages": 1700000000000,
-    "big": 1700000000000,
-    "changed": 1700000000000,
-    "action": 1700000000000,
-    "links": 1700000000000
-   }
-  },
-  {
-   "id": "demo-timemachine",
-   "type": "book",
-   "title": "The Time Machine",
-   "author": "H. G. Wells",
-   "topics": [
-    "scifi"
-   ],
-   "status": "Read",
-   "rating": 4,
-   "started": "2026-08-01",
-   "finished": "2026-08-04",
-   "pages": 118,
-   "big": "Comfort without purpose slowly removes the need to think.",
-   "changed": "Progress is not a direction, it is upkeep.",
-   "action": "",
-   "links": [],
-   "items": [
-    {
-     "id": "demo-timemachine-ch1",
-     "k": "chapter",
-     "title": "The Eloi and the Morlocks",
-     "text": "Two classes drift so far apart that they become two species.",
-     "ts": 1700000600000,
-     "made": 1700000600000
-    },
-    {
-     "id": "demo-timemachine-ch1-n1",
-     "k": "note",
-     "text": "The traveller keeps revising his theory. Each version is darker.",
-     "chap": "demo-timemachine-ch1",
-     "ts": 1700000601000,
-     "made": 1700000601000
-    }
-   ],
-   "ts": {
-    "title": 1700000000000,
-    "author": 1700000000000,
-    "topics": 1700000000000,
-    "status": 1700000000000,
-    "rating": 1700000000000,
-    "started": 1700000000000,
-    "finished": 1700000000000,
-    "pages": 1700000000000,
-    "big": 1700000000000,
-    "changed": 1700000000000,
-    "action": 1700000000000,
-    "links": 1700000000000
-   }
-  },
-  {
-   "id": "demo-artofwar",
-   "type": "book",
-   "title": "The Art of War",
-   "author": "Sun Tzu",
-   "topics": [
-    "strat"
-   ],
-   "status": "Read",
-   "rating": 4,
-   "started": "2026-08-20",
-   "finished": "2026-08-27",
-   "pages": 112,
-   "big": "The best victory is the one that makes the fight unnecessary.",
-   "changed": "Preparation is the strategy. The rest is execution.",
-   "action": "Before the next negotiation, write down what the other side needs.",
-   "links": [],
-   "items": [
-    {
-     "id": "demo-artofwar-ch1",
-     "k": "chapter",
-     "title": "Laying plans",
-     "text": "Compare both sides honestly before you commit.",
-     "ts": 1700000700000,
-     "made": 1700000700000
-    },
-    {
-     "id": "demo-artofwar-ch1-n1",
-     "k": "note",
-     "text": "Most of the book is about information, not force.",
-     "chap": "demo-artofwar-ch1",
-     "ts": 1700000701000,
-     "made": 1700000701000
-    }
-   ],
-   "ts": {
-    "title": 1700000000000,
-    "author": 1700000000000,
-    "topics": 1700000000000,
-    "status": 1700000000000,
-    "rating": 1700000000000,
-    "started": 1700000000000,
-    "finished": 1700000000000,
-    "pages": 1700000000000,
-    "big": 1700000000000,
-    "changed": 1700000000000,
-    "action": 1700000000000,
-    "links": 1700000000000
-   }
-  },
-  {
-   "id": "demo-franklin",
-   "type": "book",
-   "title": "The Autobiography of Benjamin Franklin",
-   "author": "Benjamin Franklin",
-   "topics": [
-    "habits",
-    "leaders"
-   ],
-   "status": "Read",
-   "rating": 4,
-   "started": "2026-09-06",
-   "finished": "2026-09-20",
-   "pages": 208,
-   "big": "Character can be practised like a craft, one habit at a time.",
-   "changed": "Tracking a habit matters more than keeping it perfectly.",
-   "action": "Pick one habit a week instead of five at once.",
-   "links": [
-    {
-     "id": "demo-meditations",
-     "why": "Two notebooks for self-improvement, about sixteen centuries apart."
-    }
-   ],
-   "items": [
-    {
-     "id": "demo-franklin-ch1",
-     "k": "chapter",
-     "title": "Thirteen virtues",
-     "text": "One virtue a week, marked in a small notebook.",
-     "ts": 1700000800000,
-     "made": 1700000800000
-    },
-    {
-     "id": "demo-franklin-ch1-n1",
-     "k": "note",
-     "text": "He never reached perfection, and says he was better for trying.",
-     "chap": "demo-franklin-ch1",
-     "ts": 1700000801000,
-     "made": 1700000801000
-    }
-   ],
-   "ts": {
-    "title": 1700000000000,
-    "author": 1700000000000,
-    "topics": 1700000000000,
-    "status": 1700000000000,
-    "rating": 1700000000000,
-    "started": 1700000000000,
-    "finished": 1700000000000,
-    "pages": 1700000000000,
-    "big": 1700000000000,
-    "changed": 1700000000000,
-    "action": 1700000000000,
-    "links": 1700000000000
-   }
-  },
-  {
-   "id": "demo-pride",
-   "type": "book",
-   "title": "Pride and Prejudice",
-   "author": "Jane Austen",
-   "topics": [
-    "world",
-    "classic"
-   ],
-   "status": "Read",
-   "rating": 5,
-   "started": "2026-10-01",
-   "finished": "2026-10-12",
-   "pages": 432,
-   "big": "First impressions are a story we tell ourselves, and we defend them too long.",
-   "changed": "",
-   "action": "",
-   "links": [],
-   "items": [
-    {
-     "id": "demo-pride-ch1",
-     "k": "chapter",
-     "title": "The letter",
-     "text": "One letter makes Elizabeth reread everything that came before.",
-     "ts": 1700000900000,
-     "made": 1700000900000
-    },
-    {
-     "id": "demo-pride-ch1-n1",
-     "k": "note",
-     "text": "Austen makes the reader share the mistake, then correct it.",
-     "chap": "demo-pride-ch1",
-     "ts": 1700000901000,
-     "made": 1700000901000
-    }
-   ],
-   "ts": {
-    "title": 1700000000000,
-    "author": 1700000000000,
-    "topics": 1700000000000,
-    "status": 1700000000000,
-    "rating": 1700000000000,
-    "started": 1700000000000,
-    "finished": 1700000000000,
-    "pages": 1700000000000,
-    "big": 1700000000000,
-    "changed": 1700000000000,
-    "action": 1700000000000,
-    "links": 1700000000000
-   }
-  },
-  {
-   "id": "demo-republic",
-   "type": "book",
-   "title": "The Republic",
-   "author": "Plato",
-   "topics": [
-    "phil",
-    "power"
-   ],
-   "status": "To read",
-   "rating": 0,
-   "started": "",
-   "finished": "",
-   "pages": 416,
-   "big": "",
-   "changed": "",
-   "action": "",
-   "links": [],
-   "items": [],
-   "ts": {
-    "title": 1700000000000,
-    "author": 1700000000000,
-    "topics": 1700000000000,
-    "status": 1700000000000,
-    "rating": 1700000000000,
-    "started": 1700000000000,
-    "finished": 1700000000000,
-    "pages": 1700000000000,
-    "big": 1700000000000,
-    "changed": 1700000000000,
-    "action": 1700000000000,
-    "links": 1700000000000
-   }
-  },
-  {
-   "id": "demo-warpeace",
-   "type": "book",
-   "title": "War and Peace",
-   "author": "Leo Tolstoy",
-   "topics": [
-    "russian",
-    "histn"
-   ],
-   "status": "To read",
-   "rating": 0,
-   "started": "",
-   "finished": "",
-   "pages": 1296,
-   "big": "",
-   "changed": "",
-   "action": "",
-   "links": [],
-   "items": [],
-   "ts": {
-    "title": 1700000000000,
-    "author": 1700000000000,
-    "topics": 1700000000000,
-    "status": 1700000000000,
-    "rating": 1700000000000,
-    "started": 1700000000000,
-    "finished": 1700000000000,
-    "pages": 1700000000000,
-    "big": 1700000000000,
-    "changed": 1700000000000,
-    "action": 1700000000000,
-    "links": 1700000000000
-   }
-  },
-  {
-   "id": "demo-track-live",
-   "type": "track",
-   "name": "How to live, in three books",
-   "order": 1,
-   "steps": [
-    {
-     "name": "Read in this order",
-     "books": [
-      [
-       "demo-meditations",
-       "The foundation: what is in your control"
+      "id": "demo-meditations",
+      "type": "book",
+      "title": "Meditations",
+      "author": "Marcus Aurelius",
+      "topics": ["meaning", "phil"],
+      "status": "Read",
+      "rating": 5,
+      "started": "2026-01-05",
+      "finished": "2026-01-24",
+      "pages": 254,
+      "big": "You control your judgements, not events, and that is enough to live well.",
+      "changed": "I notice the story I add to a fact before I react to it.",
+      "action": "Write three lines every evening: what happened, what I added, what I will let go.",
+      "links": [
+        {
+          "id": "demo-walden",
+          "why": "Both strip life down to what matters, one from a palace and one from a cabin."
+        }
       ],
-      [
-       "demo-franklin",
-       "How to practise it daily"
+      "items": [
+        {
+          "id": "demo-meditations-ch1",
+          "k": "chapter",
+          "title": "Book 2 · Mornings",
+          "text": "A reminder to expect difficult people, and to meet them without resentment.",
+          "ts": 1700000000000,
+          "made": 1700000000000
+        },
+        {
+          "id": "demo-meditations-ch1-n1",
+          "k": "note",
+          "text": "Preparing for friction in advance takes most of the sting out of it.",
+          "chap": "demo-meditations-ch1",
+          "ts": 1700000001000,
+          "made": 1700000001000
+        },
+        {
+          "id": "demo-meditations-ch1-n2",
+          "k": "note",
+          "text": "He is writing to himself, not to readers. That is why it sounds so direct.",
+          "chap": "demo-meditations-ch1",
+          "ts": 1700000002000,
+          "made": 1700000002000
+        },
+        {
+          "id": "demo-meditations-ch2",
+          "k": "chapter",
+          "title": "Book 4 · The inner retreat",
+          "text": "Calm is something you go back to, not a place you travel to.",
+          "ts": 1700000003000,
+          "made": 1700000003000
+        },
+        {
+          "id": "demo-meditations-ch2-n1",
+          "k": "note",
+          "text": "Two minutes of quiet can do the work of a holiday if the mind is in order.",
+          "chap": "demo-meditations-ch2",
+          "ts": 1700000004000,
+          "made": 1700000004000
+        }
       ],
-      [
-       "demo-walden",
-       "How much is enough"
-      ]
-     ]
-    }
-   ],
-   "ts": {
-    "name": 1700000000000,
-    "order": 1700000000000,
-    "steps": 1700000000000
-   }
-  },
-  {
-   "id": "demo-track-classics",
-   "type": "track",
-   "name": "Long classics",
-   "order": 2,
-   "steps": [
+      "ts": {
+        "title": 1700000000000,
+        "author": 1700000000000,
+        "topics": 1700000000000,
+        "status": 1700000000000,
+        "rating": 1700000000000,
+        "started": 1700000000000,
+        "finished": 1700000000000,
+        "pages": 1700000000000,
+        "big": 1700000000000,
+        "changed": 1700000000000,
+        "action": 1700000000000,
+        "links": 1700000000000
+      }
+    },
     {
-     "name": "One at a time",
-     "books": [
-      [
-       "demo-pride",
-       "The friendly start"
+      "id": "demo-walden",
+      "type": "book",
+      "title": "Walden",
+      "author": "Henry David Thoreau",
+      "topics": ["meaning", "phil"],
+      "status": "Read",
+      "rating": 4,
+      "started": "2026-02-02",
+      "finished": "2026-03-01",
+      "pages": 352,
+      "big": "The cost of a thing is the amount of life you exchange for it.",
+      "changed": "I price purchases in hours now, not in euros.",
+      "action": "List what I own and have not used this year.",
+      "links": [],
+      "items": [
+        {
+          "id": "demo-walden-ch1",
+          "k": "chapter",
+          "title": "Economy",
+          "text": "Most of what we call necessary is habit.",
+          "ts": 1700000100000,
+          "made": 1700000100000
+        },
+        {
+          "id": "demo-walden-ch1-n1",
+          "k": "note",
+          "text": "He counts every expense of the cabin. The accounting is the argument.",
+          "chap": "demo-walden-ch1",
+          "ts": 1700000101000,
+          "made": 1700000101000
+        },
+        {
+          "id": "demo-walden-ch2",
+          "k": "chapter",
+          "title": "Solitude",
+          "text": "Being alone and being lonely are different things.",
+          "ts": 1700000102000,
+          "made": 1700000102000
+        },
+        {
+          "id": "demo-walden-ch2-n1",
+          "k": "note",
+          "text": "Attention makes a small place large.",
+          "chap": "demo-walden-ch2",
+          "ts": 1700000103000,
+          "made": 1700000103000
+        }
       ],
-      [
-       "demo-quixote",
-       "Long, but funny"
+      "ts": {
+        "title": 1700000000000,
+        "author": 1700000000000,
+        "topics": 1700000000000,
+        "status": 1700000000000,
+        "rating": 1700000000000,
+        "started": 1700000000000,
+        "finished": 1700000000000,
+        "pages": 1700000000000,
+        "big": 1700000000000,
+        "changed": 1700000000000,
+        "action": 1700000000000,
+        "links": 1700000000000
+      }
+    },
+    {
+      "id": "demo-origin",
+      "type": "book",
+      "title": "On the Origin of Species",
+      "author": "Charles Darwin",
+      "topics": ["bio", "scientists"],
+      "status": "Read",
+      "rating": 5,
+      "started": "2026-03-08",
+      "finished": "2026-04-19",
+      "pages": 502,
+      "big": "Small inherited differences, filtered over a very long time, are enough to explain the variety of life.",
+      "changed": "I look for the slow process behind things that seem designed.",
+      "action": "Explain natural selection to a friend in two minutes, without jargon.",
+      "links": [
+        {
+          "id": "demo-wealth",
+          "why": "Order without a planner: markets in one, species in the other."
+        }
       ],
-      [
-       "demo-warpeace",
-       "The mountain"
-      ]
-     ]
+      "items": [
+        {
+          "id": "demo-origin-ch1",
+          "k": "chapter",
+          "title": "Variation under domestication",
+          "text": "Starts with pigeons, because readers already accept that breeders change animals.",
+          "ts": 1700000200000,
+          "made": 1700000200000
+        },
+        {
+          "id": "demo-origin-ch1-n1",
+          "k": "note",
+          "text": "Clever structure: begin with what nobody disputes, then extend it.",
+          "chap": "demo-origin-ch1",
+          "ts": 1700000201000,
+          "made": 1700000201000
+        },
+        {
+          "id": "demo-origin-ch2",
+          "k": "chapter",
+          "title": "Difficulties of the theory",
+          "text": "He lists the strongest objections himself.",
+          "ts": 1700000202000,
+          "made": 1700000202000
+        },
+        {
+          "id": "demo-origin-ch2-n1",
+          "k": "note",
+          "text": "Raising your own counter-arguments builds more trust than hiding them.",
+          "chap": "demo-origin-ch2",
+          "ts": 1700000203000,
+          "made": 1700000203000
+        }
+      ],
+      "ts": {
+        "title": 1700000000000,
+        "author": 1700000000000,
+        "topics": 1700000000000,
+        "status": 1700000000000,
+        "rating": 1700000000000,
+        "started": 1700000000000,
+        "finished": 1700000000000,
+        "pages": 1700000000000,
+        "big": 1700000000000,
+        "changed": 1700000000000,
+        "action": 1700000000000,
+        "links": 1700000000000
+      }
+    },
+    {
+      "id": "demo-wealth",
+      "type": "book",
+      "title": "The Wealth of Nations",
+      "author": "Adam Smith",
+      "topics": ["econ", "glob"],
+      "status": "Learning pending",
+      "rating": 4,
+      "started": "2026-04-25",
+      "finished": "2026-06-30",
+      "pages": 1264,
+      "big": "Specialisation and exchange create wealth, as long as no one can rig the exchange.",
+      "changed": "Smith is far more suspicious of merchants than his reputation suggests.",
+      "action": "Read Book V again, on what the state should provide.",
+      "links": [],
+      "items": [
+        {
+          "id": "demo-wealth-ch1",
+          "k": "chapter",
+          "title": "Book I · Division of labour",
+          "text": "The pin factory: ten people who specialise make far more than ten who do not.",
+          "ts": 1700000300000,
+          "made": 1700000300000
+        },
+        {
+          "id": "demo-wealth-ch1-n1",
+          "k": "note",
+          "text": "Productivity comes from organisation before it comes from machines.",
+          "chap": "demo-wealth-ch1",
+          "ts": 1700000301000,
+          "made": 1700000301000
+        },
+        {
+          "id": "demo-wealth-ch1-n2",
+          "k": "note",
+          "text": "The size of the market limits how far you can specialise.",
+          "chap": "demo-wealth-ch1",
+          "ts": 1700000302000,
+          "made": 1700000302000
+        }
+      ],
+      "ts": {
+        "title": 1700000000000,
+        "author": 1700000000000,
+        "topics": 1700000000000,
+        "status": 1700000000000,
+        "rating": 1700000000000,
+        "started": 1700000000000,
+        "finished": 1700000000000,
+        "pages": 1700000000000,
+        "big": 1700000000000,
+        "changed": 1700000000000,
+        "action": 1700000000000,
+        "links": 1700000000000
+      }
+    },
+    {
+      "id": "demo-quixote",
+      "type": "book",
+      "title": "Don Quixote",
+      "author": "Miguel de Cervantes",
+      "topics": ["post", "classic"],
+      "status": "Reading",
+      "rating": 5,
+      "started": "2026-11-02",
+      "finished": "",
+      "pages": 1072,
+      "big": "",
+      "changed": "",
+      "action": "",
+      "links": [
+        {
+          "id": "demo-frankenstein",
+          "why": "Two stories about what reading does to a person."
+        }
+      ],
+      "items": [
+        {
+          "id": "demo-quixote-ch1",
+          "k": "chapter",
+          "title": "Part One",
+          "text": "A reader loses himself in books and decides to live in one.",
+          "ts": 1700000400000,
+          "made": 1700000400000
+        },
+        {
+          "id": "demo-quixote-ch1-n1",
+          "k": "note",
+          "text": "Sancho sees windmills and goes along anyway. That is friendship.",
+          "chap": "demo-quixote-ch1",
+          "ts": 1700000401000,
+          "made": 1700000401000
+        },
+        {
+          "id": "demo-quixote-ch1-n2",
+          "k": "note",
+          "text": "The narrator keeps doubting his own sources. It feels very modern.",
+          "chap": "demo-quixote-ch1",
+          "ts": 1700000402000,
+          "made": 1700000402000
+        },
+        {
+          "id": "demo-quixote-ch2",
+          "k": "chapter",
+          "title": "Part Two",
+          "text": "The characters have read Part One, and know they are famous.",
+          "ts": 1700000403000,
+          "made": 1700000403000
+        }
+      ],
+      "ts": {
+        "title": 1700000000000,
+        "author": 1700000000000,
+        "topics": 1700000000000,
+        "status": 1700000000000,
+        "rating": 1700000000000,
+        "started": 1700000000000,
+        "finished": 1700000000000,
+        "pages": 1700000000000,
+        "big": 1700000000000,
+        "changed": 1700000000000,
+        "action": 1700000000000,
+        "links": 1700000000000
+      }
+    },
+    {
+      "id": "demo-frankenstein",
+      "type": "book",
+      "title": "Frankenstein",
+      "author": "Mary Shelley",
+      "topics": ["scifi", "classic"],
+      "status": "Read",
+      "rating": 5,
+      "started": "2026-07-04",
+      "finished": "2026-07-15",
+      "pages": 280,
+      "big": "The crime is not making the creature, it is abandoning him.",
+      "changed": "Responsibility starts after the launch, not before it.",
+      "action": "Ask of any project: who looks after this once it works?",
+      "links": [
+        {
+          "id": "demo-timemachine",
+          "why": "Early science fiction as a question about society."
+        }
+      ],
+      "items": [
+        {
+          "id": "demo-frankenstein-ch1",
+          "k": "chapter",
+          "title": "The creature's story",
+          "text": "He learns language and kindness by watching a family that will never accept him.",
+          "ts": 1700000500000,
+          "made": 1700000500000
+        },
+        {
+          "id": "demo-frankenstein-ch1-n1",
+          "k": "note",
+          "text": "He is the most articulate person in the book.",
+          "chap": "demo-frankenstein-ch1",
+          "ts": 1700000501000,
+          "made": 1700000501000
+        }
+      ],
+      "ts": {
+        "title": 1700000000000,
+        "author": 1700000000000,
+        "topics": 1700000000000,
+        "status": 1700000000000,
+        "rating": 1700000000000,
+        "started": 1700000000000,
+        "finished": 1700000000000,
+        "pages": 1700000000000,
+        "big": 1700000000000,
+        "changed": 1700000000000,
+        "action": 1700000000000,
+        "links": 1700000000000
+      }
+    },
+    {
+      "id": "demo-timemachine",
+      "type": "book",
+      "title": "The Time Machine",
+      "author": "H. G. Wells",
+      "topics": ["scifi"],
+      "status": "Read",
+      "rating": 4,
+      "started": "2026-08-01",
+      "finished": "2026-08-04",
+      "pages": 118,
+      "big": "Comfort without purpose slowly removes the need to think.",
+      "changed": "Progress is not a direction, it is upkeep.",
+      "action": "",
+      "links": [],
+      "items": [
+        {
+          "id": "demo-timemachine-ch1",
+          "k": "chapter",
+          "title": "The Eloi and the Morlocks",
+          "text": "Two classes drift so far apart that they become two species.",
+          "ts": 1700000600000,
+          "made": 1700000600000
+        },
+        {
+          "id": "demo-timemachine-ch1-n1",
+          "k": "note",
+          "text": "The traveller keeps revising his theory. Each version is darker.",
+          "chap": "demo-timemachine-ch1",
+          "ts": 1700000601000,
+          "made": 1700000601000
+        }
+      ],
+      "ts": {
+        "title": 1700000000000,
+        "author": 1700000000000,
+        "topics": 1700000000000,
+        "status": 1700000000000,
+        "rating": 1700000000000,
+        "started": 1700000000000,
+        "finished": 1700000000000,
+        "pages": 1700000000000,
+        "big": 1700000000000,
+        "changed": 1700000000000,
+        "action": 1700000000000,
+        "links": 1700000000000
+      }
+    },
+    {
+      "id": "demo-artofwar",
+      "type": "book",
+      "title": "The Art of War",
+      "author": "Sun Tzu",
+      "topics": ["strat"],
+      "status": "Read",
+      "rating": 4,
+      "started": "2026-08-20",
+      "finished": "2026-08-27",
+      "pages": 112,
+      "big": "The best victory is the one that makes the fight unnecessary.",
+      "changed": "Preparation is the strategy. The rest is execution.",
+      "action": "Before the next negotiation, write down what the other side needs.",
+      "links": [],
+      "items": [
+        {
+          "id": "demo-artofwar-ch1",
+          "k": "chapter",
+          "title": "Laying plans",
+          "text": "Compare both sides honestly before you commit.",
+          "ts": 1700000700000,
+          "made": 1700000700000
+        },
+        {
+          "id": "demo-artofwar-ch1-n1",
+          "k": "note",
+          "text": "Most of the book is about information, not force.",
+          "chap": "demo-artofwar-ch1",
+          "ts": 1700000701000,
+          "made": 1700000701000
+        }
+      ],
+      "ts": {
+        "title": 1700000000000,
+        "author": 1700000000000,
+        "topics": 1700000000000,
+        "status": 1700000000000,
+        "rating": 1700000000000,
+        "started": 1700000000000,
+        "finished": 1700000000000,
+        "pages": 1700000000000,
+        "big": 1700000000000,
+        "changed": 1700000000000,
+        "action": 1700000000000,
+        "links": 1700000000000
+      }
+    },
+    {
+      "id": "demo-franklin",
+      "type": "book",
+      "title": "The Autobiography of Benjamin Franklin",
+      "author": "Benjamin Franklin",
+      "topics": ["habits", "leaders"],
+      "status": "Read",
+      "rating": 4,
+      "started": "2026-09-06",
+      "finished": "2026-09-20",
+      "pages": 208,
+      "big": "Character can be practised like a craft, one habit at a time.",
+      "changed": "Tracking a habit matters more than keeping it perfectly.",
+      "action": "Pick one habit a week instead of five at once.",
+      "links": [
+        {
+          "id": "demo-meditations",
+          "why": "Two notebooks for self-improvement, about sixteen centuries apart."
+        }
+      ],
+      "items": [
+        {
+          "id": "demo-franklin-ch1",
+          "k": "chapter",
+          "title": "Thirteen virtues",
+          "text": "One virtue a week, marked in a small notebook.",
+          "ts": 1700000800000,
+          "made": 1700000800000
+        },
+        {
+          "id": "demo-franklin-ch1-n1",
+          "k": "note",
+          "text": "He never reached perfection, and says he was better for trying.",
+          "chap": "demo-franklin-ch1",
+          "ts": 1700000801000,
+          "made": 1700000801000
+        }
+      ],
+      "ts": {
+        "title": 1700000000000,
+        "author": 1700000000000,
+        "topics": 1700000000000,
+        "status": 1700000000000,
+        "rating": 1700000000000,
+        "started": 1700000000000,
+        "finished": 1700000000000,
+        "pages": 1700000000000,
+        "big": 1700000000000,
+        "changed": 1700000000000,
+        "action": 1700000000000,
+        "links": 1700000000000
+      }
+    },
+    {
+      "id": "demo-pride",
+      "type": "book",
+      "title": "Pride and Prejudice",
+      "author": "Jane Austen",
+      "topics": ["world", "classic"],
+      "status": "Read",
+      "rating": 5,
+      "started": "2026-10-01",
+      "finished": "2026-10-12",
+      "pages": 432,
+      "big": "First impressions are a story we tell ourselves, and we defend them too long.",
+      "changed": "",
+      "action": "",
+      "links": [],
+      "items": [
+        {
+          "id": "demo-pride-ch1",
+          "k": "chapter",
+          "title": "The letter",
+          "text": "One letter makes Elizabeth reread everything that came before.",
+          "ts": 1700000900000,
+          "made": 1700000900000
+        },
+        {
+          "id": "demo-pride-ch1-n1",
+          "k": "note",
+          "text": "Austen makes the reader share the mistake, then correct it.",
+          "chap": "demo-pride-ch1",
+          "ts": 1700000901000,
+          "made": 1700000901000
+        }
+      ],
+      "ts": {
+        "title": 1700000000000,
+        "author": 1700000000000,
+        "topics": 1700000000000,
+        "status": 1700000000000,
+        "rating": 1700000000000,
+        "started": 1700000000000,
+        "finished": 1700000000000,
+        "pages": 1700000000000,
+        "big": 1700000000000,
+        "changed": 1700000000000,
+        "action": 1700000000000,
+        "links": 1700000000000
+      }
+    },
+    {
+      "id": "demo-republic",
+      "type": "book",
+      "title": "The Republic",
+      "author": "Plato",
+      "topics": ["phil", "power"],
+      "status": "To read",
+      "rating": 0,
+      "started": "",
+      "finished": "",
+      "pages": 416,
+      "big": "",
+      "changed": "",
+      "action": "",
+      "links": [],
+      "items": [],
+      "ts": {
+        "title": 1700000000000,
+        "author": 1700000000000,
+        "topics": 1700000000000,
+        "status": 1700000000000,
+        "rating": 1700000000000,
+        "started": 1700000000000,
+        "finished": 1700000000000,
+        "pages": 1700000000000,
+        "big": 1700000000000,
+        "changed": 1700000000000,
+        "action": 1700000000000,
+        "links": 1700000000000
+      }
+    },
+    {
+      "id": "demo-warpeace",
+      "type": "book",
+      "title": "War and Peace",
+      "author": "Leo Tolstoy",
+      "topics": ["russian", "histn"],
+      "status": "To read",
+      "rating": 0,
+      "started": "",
+      "finished": "",
+      "pages": 1296,
+      "big": "",
+      "changed": "",
+      "action": "",
+      "links": [],
+      "items": [],
+      "ts": {
+        "title": 1700000000000,
+        "author": 1700000000000,
+        "topics": 1700000000000,
+        "status": 1700000000000,
+        "rating": 1700000000000,
+        "started": 1700000000000,
+        "finished": 1700000000000,
+        "pages": 1700000000000,
+        "big": 1700000000000,
+        "changed": 1700000000000,
+        "action": 1700000000000,
+        "links": 1700000000000
+      }
+    },
+    {
+      "id": "demo-track-live",
+      "type": "track",
+      "name": "How to live, in three books",
+      "order": 1,
+      "steps": [
+        {
+          "name": "Read in this order",
+          "books": [
+            ["demo-meditations", "The foundation: what is in your control"],
+            ["demo-franklin", "How to practise it daily"],
+            ["demo-walden", "How much is enough"]
+          ]
+        }
+      ],
+      "ts": {
+        "name": 1700000000000,
+        "order": 1700000000000,
+        "steps": 1700000000000
+      }
+    },
+    {
+      "id": "demo-track-classics",
+      "type": "track",
+      "name": "Long classics",
+      "order": 2,
+      "steps": [
+        {
+          "name": "One at a time",
+          "books": [
+            ["demo-pride", "The friendly start"],
+            ["demo-quixote", "Long, but funny"],
+            ["demo-warpeace", "The mountain"]
+          ]
+        }
+      ],
+      "ts": {
+        "name": 1700000000000,
+        "order": 1700000000000,
+        "steps": 1700000000000
+      }
     }
-   ],
-   "ts": {
-    "name": 1700000000000,
-    "order": 1700000000000,
-    "steps": 1700000000000
-   }
-  }
- ]
+  ]
 }

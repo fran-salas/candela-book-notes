@@ -1,0 +1,35 @@
+{
+  "name": "candela",
+  "version": "1.1.0",
+  "description": "Your book notes on one map. An offline-first app for iPhone and PC.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Fran Salas",
+  "repository": "github:fran-salas/fran-salas-candela-booknotes",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && python3 -m http.server 8080 -d dist",
+    "test": "npm run build && python3 tests/test_sync_offline.py && python3 tests/test_features.py && python3 tests/test_library.py",
+    "fixture": "npm run build && node scripts/fixture.mjs && python3 scripts/fixture_maps.py",
+    "screenshots": "npm run build && python3 scripts/screenshots.py",
+    "release": "npm run build && node scripts/licenses.mjs && node scripts/release.mjs",
+    "format": "prettier --write src scripts tests/fixtures/*.js"
+  },
+  "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "prettier": "^3.0.0"
+  },
+  "prettier": {
+    "printWidth": 110,
+    "singleQuote": true
+  }
+}
