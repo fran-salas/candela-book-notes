@@ -62,7 +62,9 @@ with sync_playwright() as p:
     night = device(390, 844, 2, "dark")
 
     def reading(g):
-        g.locator(".chead").first.click()
+        # a chapter stays open between visits
+        if not g.locator(".chapter.open").count():
+            g.locator(".chead").first.click()
 
     compose(
         "hero",
