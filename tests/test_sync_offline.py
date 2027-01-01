@@ -163,6 +163,7 @@ with sync_playwright() as p:
 
     def add(g, t):
         g.goto(U + "#book/book-atomic/notes")
+        g.click("#addnote")
         g.fill("#ctext", t)
         g.click("#csave")
         g.wait_for_selector(f"text={t}")
@@ -173,7 +174,7 @@ with sync_playwright() as p:
     P.click('[data-r="3"]')
     P.click("#f button.pri")
     P.wait_for_selector(".tabs")
-    A.goto(U + "#book/book-atomic/reflect")
+    A.goto(U + "#book/book-atomic/summary")
     A.fill("[data-f=changed]", "PC reflection")
     A.wait_for_selector("text=Saved.")
     section("add book offline on phone w/ new topic")
@@ -218,7 +219,7 @@ with sync_playwright() as p:
         t = g.inner_text("#view")
         ok("Nota del teléfono" in t and "Note from the PC" in t, "both notes on " + w)
         ok(g.locator(".meta .stars").first.get_attribute("aria-label").startswith("3"), "rating on " + w)
-        g.goto(U + "#book/book-atomic/reflect")
+        g.goto(U + "#book/book-atomic/summary")
         ok(g.input_value("[data-f=changed]") == "PC reflection", "reflection on " + w)
         g.goto(U + "#books")
         g.wait_for_selector(".shelves")
@@ -231,6 +232,7 @@ with sync_playwright() as p:
     section("live update while the other page is open")
     A.goto(U + "#book/book-tennis/notes")
     P.goto(U + "#book/book-tennis/notes")
+    P.click("#addnote")
     P.fill("#ctext", "Live one")
     P.click("#csave")
     P.wait_for_timeout(5500)
@@ -254,9 +256,11 @@ with sync_playwright() as p:
     A.wait_for_selector("img[data-pic][src^=data]")
     ok(True, "picture added")
     section("draft")
+    A.click("#addnote")
     A.fill("#ctext", "half written")
     A.reload()
-    A.wait_for_selector("#ctext")
+    A.wait_for_selector('#addnote:has-text("Continue your note")')
+    A.click("#addnote")
     ok(A.input_value("#ctext") == "half written", "draft kept")
     A.fill("#ctext", "")
     section("links")
@@ -324,7 +328,7 @@ with sync_playwright() as p:
         "add",
         "options",
         "topics",
-        "book/book-atomic/reflect",
+        "book/book-atomic/summary",
         "book/book-prometheus/notes",
         "theme/es",
     ]:

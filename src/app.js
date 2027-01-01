@@ -3,6 +3,7 @@ import * as sync from './sync.js';
 import * as G from './graph.js';
 import defaults from './topics.js';
 import { marked, fold, has } from './text.js';
+import * as kindle from './kindle.js';
 const VERSION = __VERSION__;
 const $ = (s, r = document) => r.querySelector(s),
   $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -173,14 +174,15 @@ function render() {
       n.dataset.p ===
         (p === 'theme' || !p
           ? 'map'
-          : ['book', 'edit', 'add', 'stats', 'tracks', 'track'].includes(p)
+          : ['book', 'edit', 'add', 'stats', 'tracks', 'track', 'kindle'].includes(p)
             ? 'books'
             : p),
     ),
   );
   if (p === 'theme') themePage(a, b);
   else if (p === 'books') booksPage();
-  else if (p === 'book') bookPage(a, b || 'notes');
+  else if (p === 'book') bookPage(a, b);
+  else if (p === 'kindle') kindlePage();
   else if (p === 'add' || p === 'edit') formPage(p === 'edit' ? a : null);
   else if (p === 'stats') statsPage(a);
   else if (p === 'tracks') tracksPage();
@@ -192,7 +194,7 @@ function render() {
 const busy = () =>
   /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') ||
   !$('#over').hidden ||
-  ['add', 'edit'].includes(parts()[0]) ||
+  ['add', 'edit', 'kindle'].includes(parts()[0]) ||
   $('.editing');
 function refresh() {
   if (busy()) {
@@ -239,12 +241,12 @@ function results() {
           `<a class="card" href="#book/${b.id}/${tab}" data-flash="${item || ''}"><small><i class="pip" style="background:${colorOf(b)}"></i>${kind === 'Title' ? esc(b.author || 'Book') : kind + ' · ' + esc(b.title)}</small>${marked(text, words)}</a>`,
         ]);
     };
-    hit('Title', b.title, 'notes');
-    if (b.author) hit('Author', b.author, 'notes');
+    hit('Title', b.title, 'summary');
+    if (b.author) hit('Author', b.author, 'summary');
     for (const k of b.topics || []) {
       const t = topic(k),
         h = themeOf(k);
-      if (t && h) hit('Topic', h.name + ' › ' + t.name, 'notes');
+      if (t && h) hit('Topic', h.name + ' › ' + t.name, 'summary');
     }
     for (const i of items(b, 'note', 'quote'))
       hit(i.k === 'quote' ? 'Passage' : 'Note', i.text, 'notes', i.id);
@@ -256,8 +258,8 @@ function results() {
       ['changed', 'Reflection'],
       ['action', 'Next step'],
     ])
-      if (b[k]) hit(n, b[k], 'reflect', k);
-    if (b.drawText) hit('Mind map', b.drawText, 'reflect');
+      if (b[k]) hit(n, b[k], 'summary', k);
+    if (b.drawText) hit('Mind map', b.drawText, 'summary');
   }
   out.sort((a, b) => a[0] - b[0]);
   $('#res').innerHTML = out.length
@@ -497,8 +499,8 @@ function statsPage(pick) {
       : '<p>Your pages per year appear here once a book has a finish date and a number of pages.</p>');
 }
 const TABS = [
+  ['summary', 'Summary'],
   ['notes', 'Notes'],
-  ['reflect', 'Reflect'],
 ];
 function bookPage(id, tab) {
   const b = book(id);
@@ -506,8 +508,7 @@ function bookPage(id, tab) {
     view.innerHTML = '<p>This book is not here any more.</p><a class="btn" href="#books">All books</a>';
     return;
   }
-  if (tab === 'draw') tab = 'reflect';
-  if (!TABS.some((t) => t[0] === tab)) tab = 'notes';
+  if (!TABS.some((t) => t[0] === tab)) tab = 'summary';
   const line = (k, v) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '');
   view.innerHTML = `<header class="bar1"><button class="back" data-act="back">Back</button><a class="btn" href="#edit/${id}">Edit</a></header>
    <div class="booktop"><i class="spine" style="background:${colorOf(b)}"></i><div><h1 class="title">${esc(b.title)}</h1><p class="author">${esc(b.author)}</p></div></div>
@@ -521,7 +522,7 @@ function bookPage(id, tab) {
     <div class="chips">${(b.topics || []).map((k) => chip(k)).join('')}</div></details>
    <div class="tabs" role="tablist">${TABS.map(([k, n]) => `<a role="tab" aria-selected="${k === tab}" href="#book/${id}/${k}" data-replace>${n}</a>`).join('')}</div>
    <div class="split book"><section id="tab"></section><aside>${linked(b)}<button class="btn" data-act="link">Link another book</button></aside></div>`;
-  ({ notes: notesTab, reflect: reflectTab })[tab](b);
+  ({ notes: notesTab, summary: summaryTab })[tab](b);
   if (flash) {
     const e = $(`[data-item="${CSS.escape(flash)}"]`);
     flash = null;
@@ -562,7 +563,7 @@ const chapterOf = (i, l) => (l.some((c) => c.id === i.chap) ? i.chap : l[0].id);
 // A chapter that says its own number, or came from an import, is shown exactly as written. Others are numbered by position.
 const named = (c) =>
   !!c.title &&
-  (c.id.startsWith('im-') ||
+  (/^(im|kn)-/.test(c.id) ||
     /^\s*(before |from )?(chapter|cap[ií]tulo|part|parte|introduc|prolog|pr[oó]logo|epilog|ep[ií]logo|\d+\b)/i.test(
       c.title,
     ));
@@ -579,13 +580,20 @@ const keepFirst = (r, first) => {
   if (first.virtual && !r.items.some((i) => i.id === first.id && !i.del))
     setItem(r, { id: first.id, k: 'chapter', title: '', text: '', del: false });
 };
+let composing = null; // the book whose note form is open
 function notesTab(b) {
   const l = chapters(b),
-    notes = items(b, 'note', 'quote', 'pic').reverse(),
+    all_ = items(b, 'note', 'quote', 'pic'),
+    // own notes first, the newest on top; then Kindle highlights in the order of the book
+    notes = [
+      ...all_.filter((i) => !i.loc).reverse(),
+      ...all_.filter((i) => i.loc).sort((x, y) => x.loc - y.loc),
+    ],
     last = draft.get(b.id + 'chap'),
     pick = l.some((c) => c.id === last) ? last : l[0].id;
   $('#tab').innerHTML =
-    `<div class="composer"><label class="inline">Chapter <select id="cchap">${chapterOptions(l, pick)}<option value="+">+ New chapter</option></select></label>
+    `<div class="acts addbar"><button class="btn" id="addnote" aria-controls="composer" aria-expanded="${composing === b.id}"></button><a class="btn" href="#kindle">Import from Kindle</a></div>
+    <div class="composer" id="composer" ${composing === b.id ? '' : 'hidden'}><label class="inline">Chapter <select id="cchap">${chapterOptions(l, pick)}<option value="+">+ New chapter</option></select></label>
     <input type="text" id="ctitle" placeholder="Name of the new chapter (optional)" aria-label="Name of the new chapter" hidden>
     <textarea id="ctext" rows="3" placeholder="In my own words…" aria-label="Note">${esc(draft.get(b.id + 'note'))}</textarea>
     <div class="acts"><button class="btn pri" id="csave">Save note</button><label class="btn">Add picture<input type="file" id="cpic" accept="image/*" multiple hidden></label></div></div>` +
@@ -613,7 +621,21 @@ function notesTab(b) {
       .join('');
   const t = $('#ctext'),
     sel = $('#cchap'),
-    h = $('#ctitle');
+    h = $('#ctitle'),
+    add = $('#addnote');
+  const label = () => {
+    const open = composing === b.id;
+    add.textContent = open ? 'Close' : t.value.trim() ? 'Continue your note' : 'Add note';
+    add.classList.toggle('pri', !open);
+    add.setAttribute('aria-expanded', open);
+    $('#composer').hidden = !open;
+  };
+  label();
+  add.onclick = () => {
+    composing = composing === b.id ? null : b.id;
+    label();
+    if (composing) t.focus();
+  };
   t.oninput = () => draft.set(b.id + 'note', t.value);
   sel.onchange = () => {
     h.hidden = sel.value !== '+';
@@ -641,6 +663,7 @@ function notesTab(b) {
       if (text) await commit(b.id, (r) => setItem(r, { id: db.uid(), k: 'note', text, chap }));
       draft.set(b.id + 'note', '');
       draft.set(b.id + 'chap', chap);
+      composing = null;
       t.blur();
       h.blur();
       render();
@@ -660,6 +683,7 @@ function notesTab(b) {
       } catch (x) {
         toast('That picture could not be added.');
       }
+    composing = null;
     render();
   };
   loadPics();
@@ -683,7 +707,7 @@ async function shrink(file) {
     URL.revokeObjectURL(u);
   }
 }
-function reflectTab(b) {
+function summaryTab(b) {
   $('#tab').innerHTML =
     '<h2 class="first">Mind map</h2><div id="draw"></div>' +
     [
@@ -837,7 +861,7 @@ function formPage(id) {
   const v = b || { status: 'Reading', topics: [] };
   let rate = v.rating || 0,
     chosen = new Set(v.topics || []);
-  view.innerHTML = `<header class="bar1"><button class="btn" data-act="back">Cancel</button><h1>${b ? 'Edit book' : 'Add a book'}</h1></header><form id="f" novalidate>
+  view.innerHTML = `<header class="bar1"><button class="btn" data-act="back">Cancel</button><h1>${b ? 'Edit book' : 'Add a book'}</h1></header>${b ? '' : '<p class="mute">Reading on a Kindle? <a href="#kindle">Import your books and highlights</a></p>'}<form id="f" novalidate>
    <label class="field">Title<input type="text" name="title" required value="${esc(v.title)}" autocomplete="off"></label><p class="mute" id="dup" hidden></p>
    <label class="field">Author<input type="text" name="author" value="${esc(v.author)}" autocomplete="off" list="authors"></label><datalist id="authors">${[
      ...new Set(
@@ -1041,6 +1065,184 @@ function topicsPage() {
   );
 }
 
+/* ---------- Kindle ---------- */
+let clips = null, // what was read from the file, until it is imported or left
+  done = null;
+const canWatch = () => 'showOpenFilePicker' in self;
+function kindleTarget(k) {
+  // the book chosen for this title: an id, 'new', 'skip', or '' while it is not clear
+  if (k.pick !== undefined) return k.pick;
+  return k.m.sure ? k.m.sure.id : k.m.maybe.length ? '' : 'new';
+}
+const kindlePlan = (k) => {
+  const to = kindleTarget(k);
+  return kindle.plan(k, to === 'new' ? null : book(to), db.now());
+};
+async function kindleRead(files) {
+  const l = new Map();
+  try {
+    for (const f of files) {
+      const buf = await f.arrayBuffer(),
+        u = new Uint8Array(buf),
+        code = u[0] === 255 && u[1] === 254 ? 'utf-16le' : 'utf-8';
+      for (const k of kindle.read(new TextDecoder(code).decode(buf))) {
+        const o = l.get(k.key);
+        o ? o.clips.push(...k.clips) : l.set(k.key, k);
+      }
+    }
+  } catch (e) {
+    return toast('That file could not be read. Is the Kindle still connected?');
+  }
+  if (!l.size) return toast('No Kindle highlights found in that file.');
+  const all = books();
+  clips = [...l.values()].map((k) => ({ ...k, m: kindle.match(k, all) }));
+  done = null;
+  kindlePage();
+  scrollTo(0, 0);
+}
+const kindleSelect = (k, n, full) => {
+  const to = kindleTarget(k),
+    first = [...new Set([book(to), k.m.sure, ...k.m.maybe, ...k.m.author].filter(Boolean))],
+    opt = (b) => `<option value="${b.id}" ${b.id === to ? 'selected' : ''}>${esc(b.title)}</option>`,
+    rest = full
+      ? books()
+          .filter((b) => !first.includes(b))
+          .sort((a, b) => a.title.localeCompare(b.title))
+      : [];
+  return `<select data-k="${n}" aria-label="Where to put ${esc(k.title)}">${to === '' ? '<option value="" selected>Choose…</option>' : ''}<option value="new" ${to === 'new' ? 'selected' : ''}>Add as a new book</option><option value="skip" ${to === 'skip' ? 'selected' : ''}>Don’t import</option><optgroup label="Put into">${first.map(opt).join('')}${rest.map(opt).join('')}${full ? '' : '<option value="all">Another book…</option>'}</optgroup></select>`;
+};
+function kindleRow(k, n) {
+  const to = kindleTarget(k),
+    p = to === 'skip' || to === '' ? null : kindlePlan(k),
+    names = new Map(
+      [...(book(to)?.items || []), ...(p?.add || [])]
+        .filter((i) => i.k === 'chapter')
+        .map((i) => [i.id, i.title]),
+    ),
+    per = new Map();
+  for (const i of p?.add || []) if (i.k !== 'chapter') per.set(i.chap, (per.get(i.chap) || 0) + 1);
+  const hint =
+    to === '' && k.m.maybe.length
+      ? `Looks like <b>${esc(k.m.maybe[0].title)}</b>. Is it the same book?`
+      : to === 'new' && k.m.author.length
+        ? `You also have ${esc(k.m.author[0].title)}${k.m.author.length > 1 ? ' and others' : ''} by this author.`
+        : '';
+  return `<article class="card krow" data-row="${n}"><b>${esc(k.title)}</b><small>${esc(k.author)}</small>${hint ? `<p class="khint">${hint}</p>` : ''}<label class="inline">Goes to ${kindleSelect(k, n)}</label>
+    <small>${p ? `${p.fresh ? `<b class="new">${num(p.fresh)} new</b>` : 'Nothing new'}${p.already ? ` · ${num(p.already)} already there` : ''}` : to === 'skip' ? 'Not imported' : `${num(k.clips.length)} highlights, waiting for your choice`}</small>${
+      per.size
+        ? `<details><summary>Where they go</summary><ul>${[...per].map(([c, q]) => `<li>${esc(names.get(c) || 'Chapter 1')} <small>${q}</small></li>`).join('')}</ul></details>`
+        : ''
+    }</article>`;
+}
+async function kindlePage() {
+  const head =
+    '<header class="bar1"><button class="back" data-act="back">Back</button></header><h1 class="large">Import from Kindle</h1>';
+  if (done) {
+    view.innerHTML = `${head}<section class="card big"><b>${num(done.n)}</b><span class="mute">new highlight${done.n === 1 ? '' : 's'} in ${done.books.length} book${done.books.length === 1 ? '' : 's'}</span></section><div class="acts"><button class="btn" data-act="kundo">Undo this import</button><button class="btn" data-act="kreset">Import another file</button></div><br>${done.books
+      .map((x) => book(x.id))
+      .filter(Boolean)
+      .map((b) => row(b).replace(`#book/${b.id}"`, `#book/${b.id}/notes"`))
+      .join('')}`;
+    return;
+  }
+  if (!clips) {
+    view.innerHTML = `${head}<p>Each highlight goes to its own book and chapter. You check everything before it is saved, and importing again never makes duplicates.</p>
+    <section class="card"><h2>From the Kindle</h2><p>Connect it to a computer with its cable. Choose <b>My Clippings.txt</b>, in the <b>documents</b> folder of the Kindle.</p><div class="acts" id="kact">${canWatch() ? '<button class="btn pri" data-act="kpick">Choose the file</button>' : ''}<label class="btn ${canWatch() ? '' : 'pri'}" ${canWatch() ? 'hidden' : ''}>Choose the file<input type="file" id="kfile" accept=".txt,.html,.htm,text/plain,text/html" multiple hidden></label></div><p class="mute" id="kmem"></p></section>
+    <section class="card"><h2>From the Kindle app</h2><p>Open a book, then its notebook, and export it. Save the file and choose it here. It holds one book, with its real chapter names.</p><label class="btn">Choose the exported file<input type="file" id="kapp" accept=".html,.htm,.txt,text/html,text/plain" multiple hidden></label></section>`;
+    for (const i of $$('#kfile,#kapp')) i.onchange = () => i.files.length && kindleRead([...i.files]);
+    const h = canWatch() && (await db.get('meta', 'kindle').catch(() => null));
+    if (h && $('#kact')) {
+      $('#kact').insertAdjacentHTML(
+        'afterbegin',
+        '<button class="btn pri" data-act="kagain">Check my Kindle</button>',
+      );
+      const pick = $('[data-act=kpick]');
+      pick.classList.remove('pri');
+      pick.textContent = 'Choose another file';
+      $('#kmem').textContent = 'This browser remembers where your file is.';
+    }
+    return;
+  }
+  const rows = clips.map((k, n) => {
+      const to = kindleTarget(k);
+      return { n, k, to, p: to && to !== 'skip' ? kindlePlan(k) : null };
+    }),
+    group = (t, l) => (l.length ? `<h2>${t}</h2>${l.map((r) => kindleRow(r.k, r.n)).join('')}` : ''),
+    unsure = (r) => !r.k.m.sure && r.k.m.maybe.length,
+    plain = rows.filter((r) => !unsure(r)),
+    none = (r) => r.p && !r.p.fresh,
+    old = plain.filter(none),
+    open = rows.filter((r) => r.to === '').length,
+    go_ = rows.filter((r) => r.p?.fresh),
+    total = go_.reduce((n, r) => n + r.p.fresh, 0);
+  view.innerHTML = `${head}<p>Found ${clips.length} book${clips.length === 1 ? '' : 's'}. Nothing is saved yet.</p>${group('Please check', rows.filter(unsure))}${group(
+    'In your library',
+    plain.filter((r) => r.k.m.sure && !none(r)),
+  )}${group(
+    'Not in your library',
+    plain.filter((r) => !r.k.m.sure && !none(r)),
+  )}${old.length ? `<details class="kold"><summary>${old.length} with nothing new</summary>${old.map((r) => kindleRow(r.k, r.n)).join('')}</details>` : ''}
+   <div class="kbar"><button class="btn pri" data-act="kimport" ${total ? '' : 'disabled'}>${total ? `Import ${num(total)} into ${go_.length} book${go_.length === 1 ? '' : 's'}` : 'Nothing new to import'}</button><button class="btn" data-act="kreset">Cancel</button>${open ? `<small>${open} waiting for your choice will be left out</small>` : ''}</div>`;
+  $$('[data-k]', view).forEach((s) => {
+    if (s.tagName !== 'SELECT') return;
+    s.onchange = () => {
+      const k = clips[s.dataset.k];
+      if (s.value === 'all') {
+        s.outerHTML = kindleSelect(k, s.dataset.k, true);
+        const again = $(`select[data-k="${s.dataset.k}"]`);
+        again.onchange = () => choose(k, again.value);
+        again.focus();
+        return;
+      }
+      choose(k, s.value);
+    };
+  });
+  function choose(k, v) {
+    k.pick = v;
+    const y = scrollY;
+    kindlePage();
+    scrollTo(0, y);
+  }
+}
+async function kindleImport() {
+  const list = clips.filter((k) => !['', 'skip'].includes(kindleTarget(k))),
+    res = { n: 0, books: [] };
+  for (const k of list) {
+    let to = kindleTarget(k);
+    const isNew = to === 'new',
+      look = kindlePlan(k);
+    if (!look.fresh) continue;
+    if (isNew) to = 'book-' + db.uid();
+    const back = { id: to, isNew, ids: [], texts: [] };
+    await commit(to, (r) => {
+      // notes without a chapter stay in chapter 1, not in the first one that arrives
+      if (items(r, 'note', 'quote', 'pic').length) keepFirst(r, chapters(r)[0]);
+      // planned again on the record itself: two Kindle titles can go to one book
+      const p = kindle.plan(k, r, db.now());
+      if (isNew) set(r, { title: k.title, author: k.author, topics: [] });
+      if (isNew || k.pick) set(r, { kindle: [...new Set([...(r.kindle || []), k.key])] });
+      for (const i of p.add) {
+        const t = db.now(),
+          at = r.items.findIndex((o) => o.id === i.id),
+          item = { made: t, ...i, ts: t };
+        at < 0 ? r.items.push(item) : (r.items[at] = item);
+        back.ids.push(i.id);
+      }
+      for (const u of p.update) {
+        back.texts.push({ id: u.id, text: r.items.find((i) => i.id === u.id).text });
+        setItem(r, u);
+      }
+      res.n += p.fresh;
+    });
+    res.books.push(back);
+  }
+  clips = null;
+  done = res;
+  askPersist();
+  kindlePage();
+  scrollTo(0, 0);
+}
+
 /* ---------- options ---------- */
 let offline = 'checking',
   waiting = null;
@@ -1107,6 +1309,7 @@ function optionsPage() {
   const c = sync.config();
   view.innerHTML = `<h1 class="large">Options</h1><section class="card"><h2>Themes and topics</h2><p>Rename, add or remove them.</p><a class="btn" href="#topics">Edit themes</a></section>${books().some((b) => b.example) ? '<section class="card"><h2>Example notes</h2><p>Removes the sample notes from every book. Your books, drawings and own notes stay.</p><button class="btn" data-act="clearex">Clear example notes</button></section>' : ''}
   
+<section class="card"><h2>Kindle</h2><p>Brings in your highlights and notes, each one to its own book.</p><a class="btn" href="#kindle">Import from Kindle</a></section>
   <section class="card"><h2>Offline</h2><p id="off">${offText()}</p></section>
   <section class="card"><h2>Sync iPhone and PC</h2>${
     c
@@ -1199,6 +1402,60 @@ async function setupOffline() {
 /* ---------- actions ---------- */
 const cur = () => book(parts()[1]);
 const acts = {
+  async kimport(e) {
+    e.disabled = true;
+    await kindleImport();
+  },
+  kreset() {
+    clips = done = null;
+    kindlePage();
+    scrollTo(0, 0);
+  },
+  async kundo(e) {
+    e.disabled = true;
+    for (const x of done.books)
+      await commit(x.id, (r) => {
+        if (x.isNew) return set(r, { deleted: true });
+        // removed for real, so the same file can be imported again
+        for (const id of x.ids) setItem(r, { id, title: '', text: '', del: true });
+        for (const t of x.texts) setItem(r, t);
+      });
+    clips = done = null;
+    kindlePage();
+    toast('Import undone.');
+  },
+  async kpick() {
+    let h;
+    try {
+      [h] = await showOpenFilePicker({
+        id: 'kindle',
+        types: [
+          {
+            description: 'Kindle highlights',
+            accept: { 'text/plain': ['.txt'], 'text/html': ['.html', '.htm'] },
+          },
+        ],
+      });
+    } catch (e) {
+      return;
+    }
+    const f = await h.getFile();
+    if (/\.txt$/i.test(f.name)) await db.put('meta', 'kindle', h).catch(() => {});
+    await kindleRead([f]);
+  },
+  async kagain() {
+    const h = await db.get('meta', 'kindle');
+    try {
+      if (
+        (await h.queryPermission({ mode: 'read' })) !== 'granted' &&
+        (await h.requestPermission({ mode: 'read' })) !== 'granted'
+      )
+        return;
+      await kindleRead([await h.getFile()]);
+    } catch (e) {
+      toast('Your Kindle was not found. Connect it with its cable and try again.');
+    }
+  },
   back() {
     if (history.length > 1 && nav > 0) history.back();
     else go('#map');
@@ -1479,6 +1736,8 @@ document.addEventListener('click', (e) => {
 addEventListener('hashchange', async () => {
   nav++;
   flushAll();
+  composing = null;
+  if (parts()[0] !== 'kindle') clips = done = null;
   document.body.classList.remove('searching');
   if (editor) {
     await closeDraw();

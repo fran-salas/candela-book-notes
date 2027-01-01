@@ -1539,3 +1539,62 @@ blockquote {
   white-space: nowrap;
   flex: none;
 }
+
+.addbar {
+  margin: 0 0 14px;
+}
+[hidden].composer,
+.btn[hidden] {
+  display: none;
+}
+.krow {
+  display: grid;
+  gap: 6px;
+}
+.krow p,
+.krow ul {
+  margin: 0;
+}
+.krow .inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.krow select {
+  flex: 1;
+  min-width: 0;
+}
+.krow .new {
+  color: var(--acc);
+}
+.krow summary,
+.kold > summary {
+  cursor: pointer;
+  color: var(--acc);
+  font-size: 0.9rem;
+}
+.krow ul {
+  padding: 6px 0 0 18px;
+  font-size: 0.92rem;
+}
+.kold > summary {
+  padding: 14px 0;
+}
+.kbar {
+  position: sticky;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 10px;
+  border-radius: 18px;
+  background: var(--card, var(--bg));
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+}
+.krow li small {
+  display: inline;
+  margin-left: 4px;
+}

@@ -80,9 +80,47 @@ with sync_playwright() as p:
         "reflect",
         1100,
         720,
-        framed(shot(phone, "book/book-brain/reflect", ".preview svg"), "phone")
+        framed(shot(phone, "book/book-brain/summary", ".preview svg"), "phone")
         + framed(shot(phone, "track/track-mind", ".stops"), "phone")
         + framed(shot(phone, "stats", ".year"), "phone"),
+    )
+    # a clippings file with placeholder text: only titles and numbers are seen
+    lines, at = [], 0
+    for title, heads in {
+        "How the World Really Works (Vaclav Smil)": ["1. Understanding Energy", "2. Understanding Food"],
+        "Never Split the Difference: Tactics (Voss, Chris)": [
+            "CHAPTER 1 THE NEW RULES",
+            "CHAPTER 2 BE A MIRROR",
+        ],
+        "A Garden for You (Oren Pike)": [],
+    }.items():
+        for head in heads or [""]:
+            for n in range(9 + 5 * len(lines) % 7):
+                at += 40
+                text = head if head and n == 0 else f"Placeholder highlight number {at}"
+                lines.append(
+                    f"{title}\n- Your Highlight at location {at}-{at + 2} | Added on Friday\n\n{text}\n"
+                )
+    path = helpers.tmp("My Clippings.txt")
+    open(path, "w").write("==========\n".join(lines))
+
+    def choose(g):
+        g.set_input_files("#kfile", path)
+        g.wait_for_selector(".krow")
+        g.locator(".krow summary").first.click()
+
+    def writing(g):
+        g.click("#addnote")
+        g.fill("#ctext", "People relax when they feel understood.")
+        g.locator("#ctext").blur()
+
+    compose(
+        "kindle",
+        1100,
+        720,
+        framed(shot(phone, "kindle", "#kact", choose), "phone")
+        + framed(shot(phone, "book/book-voss/notes", ".chapter"), "phone")
+        + framed(shot(phone, "book/book-prometheus/notes", ".chapter", writing), "phone"),
     )
     compose(
         "dark",

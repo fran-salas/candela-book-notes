@@ -83,13 +83,19 @@ for (const f of ['demo.js', 'demo-library.json']) fs.copyFileSync('src/' + f, ou
 let html = fs.readFileSync('src/index.html', 'utf8');
 html = html.replace(
   '<!--PWA-->',
-  '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Candela"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)"><meta name="robots" content="noindex">',
+  '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Candela"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">',
+);
+// the address of this copy, for search engines and shared links
+html = html.replace(
+  '<!--SITE-->',
+  `<link rel="canonical" href="${pkg.homepage}"><meta property="og:url" content="${pkg.homepage}"><meta property="og:image" content="${pkg.homepage}docs/images/hero.png">`,
 );
 fs.writeFileSync(
   out + '/manifest.webmanifest',
   JSON.stringify({
     id: './',
     name: 'Candela',
+    description: pkg.description,
     short_name: 'Candela',
     start_url: './',
     scope: './',

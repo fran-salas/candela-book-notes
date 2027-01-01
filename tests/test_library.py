@@ -98,7 +98,7 @@ try:
         page.goto(URL + "#options")
         page.set_input_files("#imp", path)
         page.wait_for_timeout(500)
-        page.goto(URL + "#book/book-mm/reflect")
+        page.goto(URL + "#book/book-mm/summary")
         page.click("[data-act=autodraw]")
         page.wait_for_selector(".excalidraw canvas")
         page.wait_for_timeout(3000)
