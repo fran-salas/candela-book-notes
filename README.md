@@ -22,9 +22,9 @@
 
 **Your book notes on one map.**
 
-A free book notes app for iPhone and PC.<br>
-Import your Kindle highlights, draw mind maps, write summaries, and see how your books connect.<br>
-It works offline, syncs for free, and has no server of its own.
+A free book notes app for your phone and PC.<br>
+Import your Kindle highlights, draw mind maps, write summaries, and see how your books connect through a beautiful graph.<br>
+It´s private and syncs between your devices for free and has offline mode.
 
 [**Try the demo**](https://fran-salas.github.io/candela-book-notes/?demo) · [Open the app](https://fran-salas.github.io/candela-book-notes/) · [Get your own copy](#get-your-own-copy)
 
