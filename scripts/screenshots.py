@@ -47,7 +47,7 @@ with sync_playwright() as p:
 
     def shot(page, route, ready, action=None):
         page.goto(URL + "#" + route)
-        page.wait_for_selector(ready)
+        page.wait_for_selector(ready, state="attached")
         if action:
             action(page)
         page.wait_for_timeout(500)
@@ -59,14 +59,24 @@ with sync_playwright() as p:
         page.wait_for_timeout(300)
         page.screenshot(path=OUT + name + ".png")
 
-    pc = device(1280, 800, 2)
-    phone = device(390, 844, 2)
-    night = device(390, 844, 2, "dark")
+    pc = device(1280, 800, 2, "dark")
+    phone = device(390, 844, 2, "dark")
+    light = device(390, 844, 2)
 
     def reading(g):
         # a chapter stays open between visits
         if not g.locator(".chapter.open").count():
             g.locator(".chead").first.click()
+
+    def searching(g):
+        g.fill("#q", "attention")
+        g.locator("#q").blur()
+
+    def dark_off(g):
+        g.evaluate("document.querySelector('#toast').hidden = true")
+
+    def phones(name, *shots, back=DARK):
+        compose(name, 1100, 720, "".join(framed(x, "phone") for x in shots), back)
 
     compose(
         "hero",
@@ -74,22 +84,27 @@ with sync_playwright() as p:
         860,
         framed(shot(pc, "map", "#map svg"), "pc")
         + framed(shot(phone, "book/book-voss/notes", ".chapter", reading), "phone over"),
+        DARK,
     )
-    compose(
-        "map-theme",
-        1100,
-        720,
-        framed(shot(phone, "map", "#map svg"), "phone")
-        + framed(shot(phone, "theme/hist", "#map svg"), "phone")
-        + framed(shot(phone, "books", ".cover"), "phone"),
+    phones(
+        "map",
+        shot(phone, "map", "#map svg"),
+        shot(phone, "theme/cog", "#map svg"),
+        shot(phone, "books", "#q", searching),
     )
-    compose(
-        "reflect",
-        1100,
-        720,
-        framed(shot(phone, "book/book-brain/summary", ".preview svg"), "phone")
-        + framed(shot(phone, "track/track-mind", ".stops"), "phone")
-        + framed(shot(phone, "stats", ".year"), "phone"),
+    phone.fill("#q", "")
+    phone.locator("#q").blur()
+    phones(
+        "books",
+        shot(phone, "books", ".cover"),
+        shot(phone, "track/track-mind", ".stops"),
+        shot(phone, "stats", ".year"),
+    )
+    phones(
+        "book",
+        shot(phone, "book/book-brain/summary", ".preview svg"),
+        shot(phone, "book/book-voss/notes", ".chapter", reading),
+        shot(phone, "edit/book-voss", "#f"),
     )
     # a clippings file with placeholder text: only titles and numbers are seen
     lines, at = [], 0
@@ -116,34 +131,16 @@ with sync_playwright() as p:
         g.wait_for_selector(".krow")
         g.locator(".krow summary").first.click()
 
-    def writing(g):
-        g.click("#addnote")
-        g.fill("#ctext", "People relax when they feel understood.")
-        g.locator("#ctext").blur()
-
-    compose(
+    phones(
         "kindle",
-        1100,
-        720,
-        framed(shot(phone, "kindle", "#kact", choose), "phone")
-        + framed(shot(phone, "book/book-voss/notes", ".chapter", reading), "phone")
-        + framed(shot(phone, "book/book-prometheus/notes", ".chapter", writing), "phone"),
+        shot(phone, "kindle", "#kfile"),
+        shot(phone, "kindle", "#kact", choose),
     )
-    compose(
-        "dark",
-        1100,
-        720,
-        framed(shot(night, "map", "#map svg"), "phone")
-        + framed(shot(night, "books", ".cover"), "phone")
-        + framed(
-            shot(
-                night,
-                "book/book-prometheus/notes",
-                ".meta",
-                lambda g: g.click(".meta summary"),
-            ),
-            "phone",
-        ),
-        DARK,
+    phones(
+        "light",
+        shot(light, "options", "#dark", dark_off),
+        shot(light, "map", "#map svg"),
+        shot(light, "book/book-voss/notes", ".chapter", reading),
+        back=GREEN,
     )
 server.kill()
