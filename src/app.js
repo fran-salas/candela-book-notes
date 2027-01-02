@@ -10,12 +10,22 @@ const $ = (s, r = document) => r.querySelector(s),
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const recs = new Map();
 let topicList = [];
-const STATUS = ['To read', 'Reading', 'Learning pending', 'Read', 'On hold'];
-const num = (n) => Number(n).toLocaleString('en-GB');
-const isDark = () => {
-  const t = document.documentElement.dataset.theme;
-  return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
+const STATUS = ['To read', 'Reading', 'Read'];
+// Statuses of earlier versions. A book that was "Learning pending" had been read already: `learned` keeps it ticked in the tracks.
+const OLD = {
+  'Learning pending': { status: 'Reading', learned: true },
+  'On hold': { status: 'To read' },
 };
+const num = (n) => Number(n).toLocaleString('en-GB');
+// dark unless this device says otherwise; index.html applies the choice before the first paint
+const isDark = () => document.documentElement.dataset.theme !== 'light';
+function setDark(on) {
+  document.documentElement.dataset.theme = on ? 'dark' : 'light';
+  $('meta[name=theme-color]')?.setAttribute('content', on ? '#000000' : '#f2f2f7');
+  try {
+    on ? localStorage.removeItem('light') : localStorage.setItem('light', '1');
+  } catch (e) {}
+}
 
 /* ---------- data ---------- */
 const books = () =>
@@ -42,6 +52,10 @@ const items = (b, ...k) =>
   (b.items || [])
     .filter((i) => !i.del && k.includes(i.k))
     .sort((a, c) => (a.made || a.ts) - (c.made || c.ts));
+async function updateStatuses() {
+  for (const b of books())
+    if (OLD[b.status]) await commit(b.id, (r) => OLD[r.status] && set(r, OLD[r.status]));
+}
 const chan = 'BroadcastChannel' in self ? new BroadcastChannel('booknotes') : null;
 if (chan)
   chan.onmessage = async (e) => {
@@ -391,7 +405,7 @@ const tracks = () =>
     .map((w) => w.rec)
     .filter((r) => r.type === 'track' && !r.deleted && Array.isArray(r.steps))
     .sort((a, b) => (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name));
-const isDone = (b) => ['Read', 'Learning pending'].includes(b.status);
+const isDone = (b) => b.status === 'Read' || (b.status === 'Reading' && !!b.learned);
 const trackBooks = (t) =>
   t.steps
     .flatMap((s) => s.books)
@@ -424,7 +438,7 @@ function trackPage(id) {
       .map(([k, d], i) => {
         const b = book(k);
         return b
-          ? `<li class="${isDone(b) ? 'done' : b.status === 'Reading' ? 'now' : ''}"><i>${isDone(b) ? '✓' : from + i}</i><a href="#book/${b.id}"><b>${esc(b.title)}</b><small>${esc(b.author)}</small>${d ? `<span>${esc(d)}</span>` : ''}${isDone(b) || b.status === 'Reading' ? `<em>${b.status === 'Reading' ? 'Reading' : 'Read'}</em>` : ''}</a></li>`
+          ? `<li class="${isDone(b) ? 'done' : b.status === 'Reading' ? 'now' : ''}"><i>${isDone(b) ? '✓' : from + i}</i><a href="#book/${b.id}"><b>${esc(b.title)}</b><small>${esc(b.author)}</small>${d ? `<span>${esc(d)}</span>` : ''}${isDone(b) || b.status === 'Reading' ? `<em>${isDone(b) ? 'Read' : 'Reading'}</em>` : ''}</a></li>`
           : '';
       })
       .join('')}</ol>`;
@@ -451,12 +465,12 @@ function booksPage() {
   };
   const s = booksPage.sort || 'recent',
     l = books()
-      .filter((b) => filter === 'All' || (filter === 'Shortlist' ? b.shortlist : b.status === filter))
+      .filter((b) => filter === 'All' || b.status === filter)
       .sort(sort[s]);
   const shelves = [...themes(), NONE]
     .map((t) => [t, l.filter((b) => (t === NONE ? !themesOf(b).length : themesOf(b).includes(t.id)))])
     .filter((x) => x[1].length);
-  view.innerHTML = `${note()}${booksHead(false)}${searchBox()}<div class="hideS"><div class="filters">${['All', ...STATUS, ...(books().some((b) => b.shortlist) ? ['Shortlist'] : [])].map((x) => `<button class="btn ${x === filter ? 'pri' : ''}" data-act="filter" data-v="${x}" aria-pressed="${x === filter}">${x}</button>`).join('')}</div>
+  view.innerHTML = `${note()}${booksHead(false)}${searchBox()}<div class="hideS"><div class="filters">${['All', ...STATUS].map((x) => `<button class="btn ${x === filter ? 'pri' : ''}" data-act="filter" data-v="${x}" aria-pressed="${x === filter}">${x}</button>`).join('')}</div>
    <label class="inline">Order <select id="sort"><option value="recent">Latest started</option><option value="title">Title</option><option value="rating">Rating</option></select></label>
    <div class="shelves">${shelves.map(([t, x]) => `<section class="shelf"><h2><a href="#theme/${t.id}"><i class="pip" style="background:${t.color}"></i>${esc(t.name)}</a></h2><div class="books" data-shelf="${t.id}">${x.map(cover).join('')}</div></section>`).join('') || '<p class="mute">No books here yet.</p>'}</div></div>`;
   $$('[data-shelf]').forEach((e) => {
@@ -512,7 +526,7 @@ function bookPage(id, tab) {
   const line = (k, v) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '');
   view.innerHTML = `<header class="bar1"><button class="back" data-act="back">Back</button><a class="btn" href="#edit/${id}">Edit</a></header>
    <div class="booktop"><i class="spine" style="background:${colorOf(b)}"></i><div><h1 class="title">${esc(b.title)}</h1><p class="author">${esc(b.author)}</p></div></div>
-   <details class="meta"><summary>Details</summary><dl>${line('Rating', stars(b.rating))}${line('Pages', b.pages ? num(b.pages) : '')}${line('Status', esc(b.status))}${line('Started', date(b.started))}${line('Finished', date(b.finished))}${line('Publisher', esc(b.publisher))}${line('ISBN', esc(b.isbn))}${line('Shortlist', b.shortlist ? 'Yes' : '')}${line(
+   <details class="meta"><summary>Details</summary><dl>${line('Rating', stars(b.rating))}${line('Pages', b.pages ? num(b.pages) : '')}${line('Status', esc(b.status))}${line('Started', date(b.started))}${line('Finished', date(b.finished))}${line('Publisher', esc(b.publisher))}${line('ISBN', esc(b.isbn))}${line(
      'Track',
      tracks()
        .filter((t) => t.steps.some((x) => x.books.some((y) => y[0] === id)))
@@ -556,11 +570,45 @@ async function loadPics() {
   }
 }
 // Notes belong to a chapter. One without a chapter, or whose chapter was deleted, counts as chapter 1.
+// They come in the order of the book, whatever the order they were created in. `no` is the order of creation.
 const chapters = (b) => {
-  const l = items(b, 'chapter');
-  return l.length ? l : [{ id: b.id + '-ch1', k: 'chapter', title: '', text: '', virtual: true }];
+  const l = items(b, 'chapter').map((c, no) => ({ ...c, no }));
+  if (!l.length) return [{ id: b.id + '-ch1', k: 'chapter', title: '', text: '', virtual: true, no: 0 }];
+  const name = new Map(l.map((c) => [c, chapterName(c, l)]));
+  return l
+    .map((c) => [chapterPlace(name.get(c)), name.get(c), c])
+    .sort(
+      ([p, x, a], [q, y, c]) =>
+        p[0] - q[0] ||
+        p[1] - q[1] ||
+        (p[0] === 3 ? x.localeCompare(y, undefined, { numeric: true }) : a.no - c.no),
+    )
+    .map((x) => x[2]);
 };
-const chapterOf = (i, l) => (l.some((c) => c.id === i.chap) ? i.chap : l[0].id);
+// introduction, then the numbered ones, then epilogue, then the rest from A to Z
+const NUMBERS = 'one two three four five six seven eight nine ten eleven twelve'.split(' ');
+const NUMEROS = 'uno dos tres cuatro cinco seis siete ocho nueve diez once doce'.split(' ');
+const ROMAN = { i: 1, v: 5, x: 10, l: 50, c: 100 };
+const roman = (t) =>
+  [...t].reduce((n, c, i) => n + (ROMAN[c] < (ROMAN[t[i + 1]] || 0) ? -ROMAN[c] : ROMAN[c]), 0);
+function chapterPlace(title) {
+  const t = fold(title).trim();
+  if (/^(introduc|prolog|prefac|foreword)/.test(t)) return [0, 0];
+  const m =
+    t.match(/^(\d+(?:\.\d+)?)\b/) ||
+    t.match(
+      /^(?:\p{L}+ )?(?:chapter|ch|capitulo|cap|part|parte|step|paso|lesson|leccion)\.? *(\d+(?:\.\d+)?|[ivxlc]+|\p{L}+)(?!\p{L})/u,
+    );
+  if (m) {
+    const w = m[1],
+      k = Math.max(NUMBERS.indexOf(w), NUMEROS.indexOf(w)),
+      n = /^\d/.test(w) ? +w : k >= 0 ? k + 1 : /^[ivxlc]+$/.test(w) ? roman(w) : NaN;
+    if (n >= 0) return [1, /^(before|antes) /.test(t) ? n - 0.5 : n];
+  }
+  return [/^(epilog|conclusi|afterword)/.test(t) ? 2 : 3, 0];
+}
+const firstOf = (l) => l.find((c) => c.no === 0);
+const chapterOf = (i, l) => (l.some((c) => c.id === i.chap) ? i.chap : firstOf(l).id);
 // A chapter that says its own number, or came from an import, is shown exactly as written. Others are numbered by position.
 const named = (c) =>
   !!c.title &&
@@ -568,13 +616,15 @@ const named = (c) =>
     /^\s*(before |from )?(chapter|cap[ií]tulo|part|parte|introduc|prolog|pr[oó]logo|epilog|ep[ií]logo|\d+\b)/i.test(
       c.title,
     ));
-const chapterName = (c, n, l) =>
-  named(c) || (c.title && l?.some(named)) ? c.title : 'Chapter ' + (n + 1) + (c.title ? ' · ' + c.title : '');
+const chapterName = (c, l) =>
+  named(c) || (c.title && l?.some(named))
+    ? c.title
+    : 'Chapter ' + (c.no + 1) + (c.title ? ' · ' + c.title : '');
 const chapterOptions = (l, pick) =>
   l
     .map(
       (c, n) =>
-        `<option value="${c.id}" ${c.id === pick ? 'selected' : ''}>${esc(chapterName(c, n, l))}</option>`,
+        `<option value="${c.id}" ${c.id === pick ? 'selected' : ''}>${esc(chapterName(c, l))}</option>`,
     )
     .join('');
 const keepFirst = (r, first) => {
@@ -604,7 +654,7 @@ function notesTab(b) {
         // a search result opens the chapter it is in
         if (flash && (c.id === flash || mine.some((i) => i.id === flash))) opened.add(c.id);
         const open = opened.has(c.id);
-        return `<section class="chapter${open ? ' open' : ''}" data-item="${c.id}"><header class="chead" data-act="toggle" data-id="${c.id}"><h2><button aria-expanded="${open}" aria-controls="in-${c.id}">${esc(chapterName(c, n, l))}</button></h2><span class="count" aria-label="${mine.length} note${mine.length === 1 ? '' : 's'}">${mine.length}</span><button class="more" data-act="editchapter" data-id="${c.id}">${c.text ? 'Edit' : 'Add summary'}</button></header>
+        return `<section class="chapter${open ? ' open' : ''}" data-item="${c.id}"><header class="chead" data-act="toggle" data-id="${c.id}"><h2><button aria-expanded="${open}" aria-controls="in-${c.id}">${esc(chapterName(c, l))}</button></h2><span class="count" aria-label="${mine.length} note${mine.length === 1 ? '' : 's'}">${mine.length}</span><button class="more" data-act="editchapter" data-id="${c.id}">${c.text ? 'Edit' : 'Add summary'}</button></header>
      <div class="inside" id="in-${c.id}" ${open ? '' : 'hidden'}>${c.text ? `<p class="summary">${esc(c.text)}</p>` : ''}<div class="cedit"></div>${
        mine.map((i) => card(i, b)).join('') || '<p class="mute">No notes yet.</p>'
      }</div></section>`;
@@ -637,7 +687,7 @@ function notesTab(b) {
     if (sel.value !== '+') return sel.value;
     const id = db.uid();
     await commit(b.id, (r) => {
-      keepFirst(r, l[0]);
+      keepFirst(r, firstOf(l));
       setItem(r, { id, k: 'chapter', title: h.value.trim(), text: '' });
     });
     return id;
@@ -983,6 +1033,7 @@ function formPage(id) {
       bid = id || 'book-' + db.uid();
     try {
       await commit(bid, (r) => {
+        if (r.learned && r.status !== o.status) set(r, { learned: false });
         for (const k in o)
           if (db.stable(r[k] ?? (k === 'pages' ? 0 : '')) !== db.stable(o[k])) set(r, { [k]: o[k] });
       });
@@ -1220,7 +1271,7 @@ async function kindleImport() {
     const back = { id: to, isNew, ids: [], texts: [] };
     await commit(to, (r) => {
       // notes without a chapter stay in chapter 1, not in the first one that arrives
-      if (items(r, 'note', 'quote', 'pic').length) keepFirst(r, chapters(r)[0]);
+      if (items(r, 'note', 'quote', 'pic').length) keepFirst(r, firstOf(chapters(r)));
       // planned again on the record itself: two Kindle titles can go to one book
       const p = kindle.plan(k, r, db.now());
       if (isNew) set(r, { title: k.title, author: k.author, topics: [] });
@@ -1285,6 +1336,7 @@ export async function importData(d) {
     if (r.type === 'book' && !r.deleted) n++;
   }
   readTopics();
+  await updateStatuses();
   sync.touched();
   return n;
 }
@@ -1311,7 +1363,7 @@ async function exportData() {
 }
 function optionsPage() {
   const c = sync.config();
-  view.innerHTML = `<h1 class="large">Options</h1><section class="card"><h2>Themes and topics</h2><p>Rename, add or remove them.</p><a class="btn" href="#topics">Edit themes</a></section>${books().some((b) => b.example) ? '<section class="card"><h2>Example notes</h2><p>Removes the sample notes from every book. Your books, drawings and own notes stay.</p><button class="btn" data-act="clearex">Clear example notes</button></section>' : ''}
+  view.innerHTML = `<h1 class="large">Options</h1><section class="card"><label class="switch"><h2>Dark Mode</h2><input type="checkbox" role="switch" id="dark" ${isDark() ? 'checked' : ''}></label><p>Turn it off for the light version. Each device keeps its own choice.</p></section><section class="card"><h2>Themes and topics</h2><p>Rename, add or remove them.</p><a class="btn" href="#topics">Edit themes</a></section>${books().some((b) => b.example) ? '<section class="card"><h2>Example notes</h2><p>Removes the sample notes from every book. Your books, drawings and own notes stay.</p><button class="btn" data-act="clearex">Clear example notes</button></section>' : ''}
   
 <section class="card"><h2>Kindle</h2><p>Brings in your highlights and notes, each one to its own book.</p><a class="btn" href="#kindle">Import from Kindle</a></section>
   <section class="card"><h2>Offline</h2><p id="off">${offText()}</p></section>
@@ -1321,6 +1373,7 @@ function optionsPage() {
       : `<p>Uses a free private GitHub repository. Do this once on each device.</p><form id="sf"><label class="field">Repository<input type="text" name="repo" placeholder="your-name/my-book-notes" autocapitalize="off" autocorrect="off" spellcheck="false" required></label><label class="field">Access key<input type="password" name="token" autocomplete="off" required></label><p class="bad" id="serr" role="alert"></p><button class="btn pri">Connect</button></form>`
   }</section>
   <section class="card"><h2>Backup</h2><p>One file with every book, note, picture and drawing.</p><div class="acts"><button class="btn" data-act="export">Save a backup</button><label class="btn">Load a backup<input type="file" id="imp" accept=".json,application/json" hidden></label></div></section><p class="mute">Version ${VERSION}</p>`;
+  $('#dark').onchange = (e) => setDark(e.target.checked);
   wireImport();
   status();
   const f = $('#sf');
@@ -1488,9 +1541,12 @@ const acts = {
   },
   async autodraw() {
     const b = cur(),
-      l = [...items(b, 'chapter').map((i) => i.title || i.text), ...items(b, 'note').map((i) => i.text)].map(
-        (s) => (s.length > 90 ? s.slice(0, 88) + '…' : s),
-      );
+      l = [
+        ...chapters(b)
+          .filter((i) => i.title || i.text)
+          .map((i) => i.title || i.text),
+        ...items(b, 'note').map((i) => i.text),
+      ].map((s) => (s.length > 90 ? s.slice(0, 88) + '…' : s));
     if (!l.length) return toast('Write a note or a chapter summary first.');
     const m = await loadDraw();
     await openDraw(b, { elements: m.fromNotes(b.title, l) });
@@ -1802,11 +1858,13 @@ up.onclick = () =>
     recs.set('topics', w);
   }
   readTopics();
+  await updateStatuses();
   render();
   await sync.start({
     status,
     changed: async (ids) => {
       await reload(ids);
+      await updateStatuses();
       chan?.postMessage(ids);
       refresh();
     },

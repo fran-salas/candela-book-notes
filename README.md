@@ -32,6 +32,12 @@ It´s private and syncs between your devices for free and has offline mode.
 
 </div>
 
+## What's new in 1.5
+
+- **Chapters in order.** Chapter 1 always comes before Chapter 2, whenever you add it.
+- **Three statuses.** To read, Reading and Read. Older ones are converted for you, and tracks keep their progress.
+- **Dark Mode.** On by default. Turn it off in Options.
+
 ## Why
 
 Notes about books tend to get lost: in a highlights file, in a long document, in an app that needs a connection.

@@ -37,6 +37,8 @@ with sync_playwright() as p:
         page = browser.new_context(
             viewport={"width": width, "height": height}, device_scale_factor=scale, color_scheme=scheme
         ).new_page()
+        if scheme == "light":
+            page.add_init_script("localStorage.setItem('light', '1')")
         page.goto(URL)
         page.set_input_files("#imp", helpers.LIBRARY)
         page.wait_for_selector("#map svg")

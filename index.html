@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <title>Candela: book notes, mind maps and Kindle highlights</title>
@@ -16,7 +16,16 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://fran-salas.github.io/candela-book-notes/"><meta property="og:url" content="https://fran-salas.github.io/candela-book-notes/"><meta property="og:image" content="https://fran-salas.github.io/candela-book-notes/docs/images/hero.png">
-    <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Candela"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+    <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Candela"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#000000" />
+    <script>
+      try {
+        if (localStorage.getItem('light')) {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name=theme-color]').content = '#f2f2f7';
+        }
+      } catch (e) {}
+    </script>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>

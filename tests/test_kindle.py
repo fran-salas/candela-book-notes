@@ -165,8 +165,8 @@ try:
         shown = page.locator(".chapter h2").all_inner_texts()
         ok(
             shown
-            == ["Chapter 1", "Before Chapter 1", "Chapter 1 · WHERE WATER BEGINS", "Chapter 2 · THE BEND"],
-            f"own notes apart, then the order of the book: {shown}",
+            == ["Before Chapter 1", "Chapter 1", "Chapter 1 · WHERE WATER BEGINS", "Chapter 2 · THE BEND"],
+            f"the order of the book, own notes apart: {shown}",
         )
         page.screenshot(path=SHOTS + "k2.png", full_page=True)
         small = live("Small Engines")

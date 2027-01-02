@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <title>Candela: book notes, mind maps and Kindle highlights</title>
@@ -17,6 +17,15 @@
     <meta name="twitter:card" content="summary_large_image" />
     <!--SITE-->
     <!--PWA-->
+    <meta name="theme-color" content="#000000" />
+    <script>
+      try {
+        if (localStorage.getItem('light')) {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name=theme-color]').content = '#f2f2f7';
+        }
+      } catch (e) {}
+    </script>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>

@@ -83,7 +83,7 @@ for (const f of ['demo.js', 'demo-library.json']) fs.copyFileSync('src/' + f, ou
 let html = fs.readFileSync('src/index.html', 'utf8');
 html = html.replace(
   '<!--PWA-->',
-  '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Candela"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">',
+  '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Candela"><meta name="apple-mobile-web-app-status-bar-style" content="default">',
 );
 // the address of this copy, for search engines and shared links
 html = html.replace(
@@ -100,8 +100,8 @@ fs.writeFileSync(
     start_url: './',
     scope: './',
     display: 'standalone',
-    background_color: '#f2f2f7',
-    theme_color: '#f2f2f7',
+    background_color: '#000000',
+    theme_color: '#000000',
     icons: [192, 512].flatMap((s) =>
       ['any', 'maskable'].map((purpose) => ({
         src: `icon-${s}.png`,

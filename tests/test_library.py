@@ -110,11 +110,11 @@ try:
         page.goto(URL + "#book/book-ch/notes")
         page.wait_for_selector(".chapter")
         names = page.locator(".chapter h2").all_inner_texts()
-        ok(names == ["My notes", "Chapter 7 · Real number"], f"numbers come from the book: {names}")
+        ok(names == ["Chapter 7 · Real number", "My notes"], f"numbers come from the book: {names}")
         shown = page.locator(".item:visible")
-        ok(shown.count() == 0 and page.locator(".count").all_inner_texts() == ["0", "31"], "closed, with a count")
+        ok(shown.count() == 0 and page.locator(".count").all_inner_texts() == ["31", "0"], "closed, with a count")
         ok(not page.locator("[data-act=editchapter]").first.is_visible(), "no summary button while closed")
-        page.locator(".chead").nth(1).click()
+        page.locator(".chead").first.click()
         ok(shown.count() == 31, "a click opens the whole chapter")
         ok(page.locator(".chapter.open .item:not(.card)").count() == 0, "every note is the same card")
         ok("SHORT HEADING" in page.locator(".card blockquote").first.inner_text(), "a heading too")
@@ -131,6 +131,81 @@ try:
         ok(True, "the button goes back to the top")
         page.locator(".chapter.open h2 button").press("Enter")
         ok(shown.count() == 0, "and closes again, also with the keyboard")
+
+        section("Chapters follow the order of the book")
+        made = [
+            "My notes", "Chapter 10 · Ten", "Chapter 2", "Epilogue", "Before Chapter 2", "Capítulo 3",
+            "Chapter 1", "Ideas", "Introduction", "4. Four", "Chapter Five", "Part VI",
+        ]  # fmt: skip
+        book = {"id": "book-or", "type": "book", "title": "Ordered", "ts": {"title": 1}}
+        book["items"] = [chapter(f"o{i}", name, i + 1) for i, name in enumerate(made)]
+        book["items"].append({"id": "on", "k": "note", "text": "loose note", "ts": 99})
+        path = helpers.tmp("book.json")
+        json.dump({"app": "book-notes", "version": 1, "records": [book]}, open(path, "w"))
+        page.goto(URL + "#options")
+        page.set_input_files("#imp", path)
+        page.wait_for_timeout(500)
+        page.goto(URL + "#book/book-or/notes")
+        page.wait_for_selector(".chapter")
+        names = page.locator(".chapter h2").all_inner_texts()
+        ok(
+            names
+            == [
+                "Introduction", "Chapter 1", "Before Chapter 2", "Chapter 2", "Capítulo 3", "4. Four",
+                "Chapter Five", "Part VI", "Chapter 10 · Ten", "Epilogue", "Ideas", "My notes",
+            ],  # fmt: skip
+            f"{names}",
+        )
+        ok(page.locator(".chapter").last.locator(".count").inner_text() == "1", "a loose note stays where it was")
+        page.click("#addnote")
+        page.select_option("#cchap", "+")
+        page.fill("#ctitle", "Chapter 7")
+        page.fill("#ctext", "late chapter")
+        page.click("#csave")
+        page.wait_for_selector("text=late chapter")
+        names = page.locator(".chapter h2").all_inner_texts()
+        ok(names.index("Chapter 7") == names.index("Part VI") + 1, "a new chapter goes to its place")
+
+        section("Three statuses, and the tracks stay the same")
+        old = {"a": "Learning pending", "b": "On hold", "c": "Read", "d": "Reading"}
+        recs = [
+            {"id": "book-s" + k, "type": "book", "title": "Status " + k, "status": v, "finished": "2026-02-0" + str(n + 1),
+             "ts": {"title": 1, "status": 1, "finished": 1}, "items": []}
+            for n, (k, v) in enumerate(old.items())
+        ]  # fmt: skip
+        recs.append({"id": "track-s", "type": "track", "name": "Old and new", "ts": {"name": 1, "steps": 1},
+                     "steps": [{"name": "", "books": [["book-s" + k, ""] for k in old]}]})  # fmt: skip
+        json.dump({"app": "book-notes", "version": 1, "records": recs}, open(path, "w"))
+        page.goto(URL + "#options")
+        page.set_input_files("#imp", path)
+        page.wait_for_timeout(700)
+        page.goto(URL + "#track/track-s")
+        page.wait_for_selector(".stops")
+        ok("2 of 4 read" in page.inner_text("#view"), "same progress as before")
+        ok(page.locator(".stops li.done").count() == 2 and page.locator(".stops li.now").count() == 1, "same marks")
+        now = {}
+        for k in old:
+            page.goto(URL + "#book/book-s" + k)
+            page.wait_for_selector(".meta")
+            now[k] = page.locator(".meta dl").text_content()
+        ok("Reading" in now["a"] and "1 Feb 2026" in now["a"], "Learning pending is Reading, with its end date")
+        ok("To read" in now["b"], "On hold is To read")
+        page.goto(URL + "#edit/book-sa")
+        ok(page.locator("[name=status] option").all_inner_texts() == ["To read", "Reading", "Read"], "three options")
+        page.goto(URL + "#books")
+        ok(page.locator("[data-act=filter]").all_inner_texts() == ["All", "To read", "Reading", "Read"], "and filters")
+
+        section("Dark Mode")
+        page.goto(URL + "#options")
+        look = "getComputedStyle(document.body).backgroundColor"
+        ok(page.is_checked("#dark") and page.evaluate(look) == "rgb(0, 0, 0)", "on by default")
+        page.click("#dark")
+        ok(page.evaluate(look) == "rgb(242, 242, 247)", "off: light")
+        page.reload()
+        page.wait_for_selector("#dark")
+        ok(not page.is_checked("#dark") and page.evaluate(look) == "rgb(242, 242, 247)", "and stays light")
+        page.click("#dark")
+        ok(page.evaluate(look) == "rgb(0, 0, 0)", "on again")
 
         section("Mind map from notes")
         long = (
