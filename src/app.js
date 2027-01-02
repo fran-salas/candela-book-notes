@@ -254,9 +254,9 @@ function results() {
     for (const i of items(b, 'chapter'))
       hit('Chapter', [i.title, i.text].filter(Boolean).join(': '), 'notes', i.id);
     for (const [k, n] of [
-      ['big', 'Big idea'],
-      ['changed', 'Reflection'],
-      ['action', 'Next step'],
+      ['big', 'Claims'],
+      ['changed', 'Verdict'],
+      ['action', 'What I’ll do different'],
     ])
       if (b[k]) hit(n, b[k], 'summary', k);
     if (b.drawText) hit('Mind map', b.drawText, 'summary');
@@ -275,14 +275,12 @@ const note = () =>
   db.persistent
     ? ''
     : '<p class="banner bad">This browser is not letting the app save. Leave private browsing, or open it from the Home Screen icon.</p>';
-const mapSize = () => {
-  const w = $('#map').clientWidth,
-    wide = innerWidth >= 900;
+// the map is as wide as it can be, and as tall as its circle needs
+const mapSize = (under = 0) => {
+  const wide = innerWidth >= 900;
   return [
-    w,
-    wide
-      ? Math.max(420, Math.min(innerHeight - 270, 680))
-      : Math.max(400, Math.min(innerHeight - 250, w * 1.35, 560)),
+    $('#map').clientWidth,
+    Math.max(380, Math.min(innerHeight - (wide ? 170 + under : 190), wide ? 760 : 620)),
   ];
 };
 function wireMap(pick) {
@@ -302,7 +300,7 @@ function wireMap(pick) {
 function mapPage() {
   const all = books();
   if (!all.length) return welcome();
-  view.innerHTML = `${note()}<h1 class="large">Candela</h1>${searchBox()}<div class="split hideS"><div id="map"></div><aside><button class="btn" data-act="surprise">Surprise me with an old book</button>${
+  view.innerHTML = `${note()}<h1 class="unseen">Map</h1><div class="split"><div id="map"></div><aside>${
     all.filter((b) => b.status === 'Reading').length
       ? `<h2>Reading now</h2>${all
           .filter((b) => b.status === 'Reading')
@@ -316,7 +314,6 @@ function mapPage() {
     ts = loose ? [...themes(), NONE] : themes();
   $('#map').innerHTML = G.home(...mapSize(), ts, all, (b) => (themesOf(b).length ? themesOf(b) : ['none']));
   wireMap((k) => k && go('#theme/' + k));
-  wireSearch();
 }
 function themePage(id, topicId) {
   const t = id === 'none' ? NONE : themes().find((x) => x.id === id);
@@ -332,14 +329,17 @@ function themePage(id, topicId) {
   }
   if (sel && !topic(sel) && !book(sel)) sel = null;
   const pool = topicId && topic(topicId) ? all.filter((b) => b.topics.includes(topicId)) : all;
-  const per = innerWidth >= 900 ? 14 : 10,
+  const per = innerWidth < 900 ? 8 : innerHeight < 900 ? 10 : 14,
     pages = Math.max(1, Math.ceil(pool.length / per));
   page = Math.min(page, pages - 1);
   const shown = pool.slice(page * per, page * per + per);
   view.innerHTML = `<header class="bar1"><a class="back" href="#map">Map</a><h1><i class="pip big" style="background:${t.color}"></i>${esc(t.name)}</h1></header>
-   ${topicId ? `<p class="mute">Only ${esc(topic(topicId)?.name || '')}. <a href="#theme/${id}">Show the whole theme</a></p>` : ''}
-   <div class="split"><div><div id="map"></div>${pages > 1 ? `<div class="pager"><button class="btn" data-act="pg" data-d="-1" ${page ? '' : 'disabled'}>←</button><span>${page + 1} of ${pages}</span><button class="btn" data-act="pg" data-d="1" ${page < pages - 1 ? '' : 'disabled'}>→</button></div>` : ''}</div><aside id="panel" aria-live="polite"></aside></div>`;
-  $('#map').innerHTML = G.theme(...mapSize(), t, tops, shown, colorOf);
+   <div class="split"><div><div id="map"></div>${pages > 1 ? `<div class="pager"><button class="btn" data-act="pg" data-d="-1" ${page ? '' : 'disabled'}>←</button><span>${page + 1} of ${pages}</span><button class="btn" data-act="pg" data-d="1" ${page < pages - 1 ? '' : 'disabled'}>→</button></div>` : ''}${
+     tops.length > 1
+       ? `<div class="filters topics"><a class="btn ${topicId ? '' : 'pri'}" href="#theme/${id}" data-replace>All</a>${tops.map((k) => `<a class="btn ${k.id === topicId ? 'pri' : ''}" href="#theme/${id}/${k.id}" data-replace>${esc(k.name)}</a>`).join('')}</div>`
+       : ''
+   }</div><aside id="panel" aria-live="polite"></aside></div>`;
+  $('#map').innerHTML = G.theme(...mapSize(130), t, tops, shown, colorOf);
   const panel = () => {
     const b = sel && book(sel),
       k = sel && topic(sel);
@@ -704,9 +704,9 @@ function summaryTab(b) {
   $('#tab').innerHTML =
     '<h2 class="first">Mind map</h2><div id="draw"></div>' +
     [
-      ['big', 'The whole book in one sentence'],
-      ['changed', 'What changed in how I think?'],
-      ['action', 'What will I do differently?'],
+      ['big', 'Claims'],
+      ['changed', 'Verdict'],
+      ['action', 'What I’ll do different'],
     ]
       .map(
         ([k, q]) =>
@@ -854,7 +854,10 @@ function formPage(id) {
   const v = b || { status: 'Reading', topics: [] };
   let rate = v.rating || 0,
     chosen = new Set(v.topics || []);
-  view.innerHTML = `<header class="bar1"><button class="btn" data-act="back">Cancel</button><h1>${b ? 'Edit book' : 'Add a book'}</h1></header>${b ? '' : '<p class="mute">Reading on a Kindle? <a href="#kindle">Import your books and highlights</a></p>'}<form id="f" novalidate>
+  // the iPhone calendar has no way to empty a date, so each one has its own button
+  const day = (k, name) =>
+    `<div class="field"><label for="d-${k}">${name}</label><button type="button" class="more" data-clear="${k}" aria-label="Clear the date: ${name}" ${v[k] ? '' : 'hidden'}>Clear</button><input type="date" id="d-${k}" name="${k}" value="${esc(v[k])}"></div>`;
+  view.innerHTML = `<header class="bar1 formbar"><button class="btn" data-act="back">Cancel</button><h1>${b ? 'Edit book' : 'Add a book'}</h1><button class="btn pri" form="f">${b ? 'Save' : 'Add'}</button><p class="bad" id="err" role="alert"></p></header>${b ? '' : '<p class="mute">Reading on a Kindle? <a href="#kindle">Import your books and highlights</a></p>'}<form id="f" novalidate>
    <label class="field">Title<input type="text" name="title" required value="${esc(v.title)}" autocomplete="off"></label><p class="mute" id="dup" hidden></p>
    <label class="field">Author<input type="text" name="author" value="${esc(v.author)}" autocomplete="off" list="authors"></label><datalist id="authors">${[
      ...new Set(
@@ -866,10 +869,10 @@ function formPage(id) {
      .map((a) => `<option value="${esc(a)}">`)
      .join('')}</datalist>
    <div class="two"><label class="field">Status<select name="status">${STATUS.map((s) => `<option ${s === v.status ? 'selected' : ''}>${s}</option>`).join('')}</select></label><div class="field">Rating<div class="rate" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-r="${n}" aria-label="${n} star${n > 1 ? 's' : ''}">★</button>`).join('')}</div></div>
-   <label class="field">Started<input type="date" name="started" value="${esc(v.started)}"></label><label class="field">Finished<input type="date" name="finished" value="${esc(v.finished)}"></label>
+   ${day('started', 'Started')}${day('finished', 'Finished')}
    <label class="field">Pages<input type="text" name="pages" inputmode="numeric" pattern="[0-9]*" maxlength="5" value="${esc(v.pages || '')}" autocomplete="off"></label></div>
-   <fieldset><legend>Themes and topics (choose as many as fit)</legend><div id="tp"></div></fieldset><p class="bad" id="err" role="alert"></p>
-   <div class="acts"><button class="btn pri">${b ? 'Save' : 'Add book'}</button>${b ? '<button type="button" class="btn danger" data-act="delbook">Delete book</button>' : ''}</div></form>`;
+   <fieldset><legend>Themes and topics (choose as many as fit)</legend><div id="tp"></div></fieldset>
+   ${b ? '<div class="acts"><button type="button" class="btn danger" data-act="delbook">Delete book</button></div>' : ''}</form>`;
   const f = $('#f'),
     paint = () =>
       $$('[data-r]').forEach((x) => {
@@ -877,6 +880,14 @@ function formPage(id) {
         x.setAttribute('aria-pressed', +x.dataset.r === rate);
       });
   paint();
+  $$('[data-clear]').forEach((x) => {
+    const d = f[x.dataset.clear];
+    d.oninput = d.onchange = () => (x.hidden = !d.value);
+    x.onclick = () => {
+      d.value = '';
+      x.hidden = true;
+    };
+  });
   $('.rate').onclick = (e) => {
     const r = +e.target.dataset.r;
     if (r) {
@@ -1453,10 +1464,15 @@ const acts = {
     if (history.length > 1 && nav > 0) history.back();
     else go('#map');
   },
-  surprise() {
-    const l = books().filter((b) => ['Read', 'Learning pending'].includes(b.status)),
-      p = l.length ? l : books();
-    go('#book/' + p[Math.floor(Math.random() * p.length)].id);
+  // In one go, without waiting for the page to change: iPhone opens the keyboard only right after a tap.
+  search() {
+    if (parts()[0] !== 'books') {
+      history.pushState(null, '', '#books');
+      moved();
+    }
+    scrollTo(0, 0);
+    $('#q').focus();
+    $('#q').select();
   },
   pg(e) {
     page += +e.dataset.d;
@@ -1730,7 +1746,7 @@ document.addEventListener('click', (e) => {
     }
   }
 });
-addEventListener('hashchange', async () => {
+async function moved() {
   nav++;
   flushAll();
   composing = null;
@@ -1745,14 +1761,12 @@ addEventListener('hashchange', async () => {
   }
   render();
   if (!flash) scrollTo(0, 0);
-});
+}
+addEventListener('hashchange', moved);
 document.addEventListener('keydown', (e) => {
   if (e.key === '/' && !busy()) {
-    const q = $('#q');
-    if (q) {
-      e.preventDefault();
-      q.focus();
-    }
+    e.preventDefault();
+    acts.search();
   }
 });
 let rw = innerWidth,

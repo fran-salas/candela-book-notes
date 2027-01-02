@@ -10,6 +10,17 @@ server = helpers.serve("dist", 8126)
 URL = "http://localhost:8126/"
 books = [r for r in json.load(open(LIBRARY))["records"] if r["type"] == "book"]
 
+# names of the map that cover each other or leave the picture
+CLASH = """()=>{
+  const v=document.querySelector('#map svg').viewBox.baseVal, box=e=>{const b=e.getBBox();return [b.x,b.y+2,b.x+b.width,b.y+b.height-2]};
+  const all=[...document.querySelectorAll('#map [data-n]')].map(n=>[n.getAttribute('aria-label'),[box(n.querySelector('text:not(.halo):not(.num)')),box(n.querySelector('.dot'))]]);
+  const hit=(a,b)=>Math.min(a[2],b[2])-Math.max(a[0],b[0])>1&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>1, out=[];
+  all.forEach(([n,a],i)=>{
+    if(a.some(b=>b[0]<0||b[1]<0||b[2]>v.width||b[3]>v.height)) out.push(n+' is outside');
+    all.slice(i+1).forEach(([m,b])=>{if(a.some(x=>b.some(y=>hit(x,y)))) out.push(n+' / '+m)});
+  });
+  return out}"""
+
 
 def chapter(id, title, ts):
     return {"id": id, "k": "chapter", "title": title, "text": "", "ts": ts}
@@ -47,13 +58,42 @@ try:
         page.goto(URL + "#add")
         page.fill("[name=title]", "Page test")
         page.fill("[name=pages]", "12x")
-        page.click("#f button.pri")
+        page.click("button[form=f]")
         ok("number" in page.inner_text("#err"), "letters are refused")
         page.fill("[name=pages]", "500")
-        page.click("#f button.pri")
+        page.click("button[form=f]")
         page.wait_for_selector(".meta")
         page.click(".meta summary")
         ok("500" in page.inner_text(".meta dl"), "pages are shown under Details")
+
+        section("Empty a date")
+        page.click("a:has-text('Edit')")
+        page.fill("[name=finished]", "2026-05-05")
+        page.click("button[form=f]")
+        page.wait_for_selector(".meta")
+        page.click(".meta summary")
+        ok("5 May 2026" in page.inner_text(".meta dl"), "finish date saved")
+        page.click("a:has-text('Edit')")
+        page.click("[data-clear=finished]")
+        ok(not page.locator("[data-clear=finished]").is_visible(), "the button goes away with the date")
+        page.click("button[form=f]")
+        page.wait_for_selector(".meta")
+        page.click(".meta summary")
+        ok("Finished" not in page.inner_text(".meta dl"), "finish date removed")
+        page.reload()
+        page.wait_for_selector(".meta")
+        ok("Finished" not in page.locator(".meta dl").text_content(), "and it stays removed")
+
+        section("The map is a circle and its names do not touch")
+        for width in (360, 390, 1280):
+            page.set_viewport_size({"width": width, "height": 800})
+            for theme in ("es", "cog", "pm", "hist"):
+                page.goto(URL + "#theme/" + theme)
+                page.wait_for_timeout(250)
+                if not page.locator("#map svg").count() or "#theme" not in page.url:
+                    continue
+                clash = page.evaluate(CLASH)
+                ok(not clash, f"{theme} at {width} px {clash}")
 
         section("Chapter names and long lists")
         items = [chapter("c0", "My notes", 1), chapter("c1", "Chapter 7 · Real number", 2)]

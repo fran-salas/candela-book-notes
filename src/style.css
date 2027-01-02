@@ -201,7 +201,8 @@ nav {
   border-top: 1px solid var(--line);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
 }
-nav a {
+nav a,
+nav button {
   flex: 1;
   max-width: 150px;
   min-height: 46px;
@@ -465,10 +466,6 @@ mark {
   font-size: 12px;
   text-anchor: middle;
   fill: var(--ink);
-  paint-order: stroke;
-  stroke: var(--bg);
-  stroke-width: 4px;
-  stroke-linejoin: round;
 }
 #map .theme text {
   font-size: 13px;
@@ -932,7 +929,8 @@ nav {
     0 0 0 0.5px rgba(128, 128, 128, 0.28),
     0 10px 34px rgba(0, 0, 0, 0.16);
 }
-nav a {
+nav a,
+nav button {
   max-width: none;
   min-height: 54px;
   border-radius: 29px;
@@ -1686,5 +1684,74 @@ body:has(.kbar) #up {
   #up,
   .chead h2 button::before {
     transition: none;
+  }
+}
+
+/* ---------- map, search and forms ---------- */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+nav button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+#map text.halo {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+#draw .btn {
+  min-height: 36px;
+  padding: 5px 13px;
+  font-size: 0.84rem;
+}
+.topics {
+  justify-content: safe center;
+  margin-top: 6px;
+}
+.topics .btn {
+  flex: none;
+  min-height: 36px;
+  padding: 5px 13px;
+  font-size: 0.84rem;
+}
+.formbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: calc(-10px - env(safe-area-inset-top)) -20px 8px;
+  padding: calc(10px + env(safe-area-inset-top)) 20px 8px;
+  background: var(--bg);
+}
+.formbar h1 {
+  min-width: 0;
+  font-size: 1.15rem;
+  text-align: center;
+}
+.formbar #err {
+  flex-basis: 100%;
+  margin: 0;
+}
+.formbar #err:empty {
+  display: none;
+}
+.field > .more {
+  float: right;
+  min-height: 0;
+  padding: 0 2px;
+}
+.field > .more[hidden] {
+  display: none;
+}
+@media (max-width: 899px) {
+  #map {
+    width: auto;
+    margin: 0 -20px;
   }
 }

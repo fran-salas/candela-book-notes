@@ -40,7 +40,7 @@ with sync_playwright() as p:
     # They add a book and a note.
     page.goto(URL + "#add")
     page.locator('input[name="title"]').fill("My own book")
-    page.locator("form button.pri").last.click()
+    page.locator("button[form=f]").click()
     expect(page.locator("h1.title")).to_have_text("My own book")
     page.get_by_role("tab", name="Notes").click()
     page.locator("#addnote").click()

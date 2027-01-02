@@ -54,7 +54,7 @@ Candela keeps them together and shows **how your books connect**. One book can b
 
 - **Mind maps.** [Excalidraw](https://excalidraw.com) is built in. Start empty, from a template, or from your notes.
 - **Connected books.** Link two books and say why. Books on the same topics are suggested.
-- **Summary first.** A book opens on its summary: the mind map, the whole book in one sentence, what changed your mind, and what you will do about it.
+- **Summary first.** A book opens on its summary: the mind map, its claims, your verdict, and what you will do differently.
 - **Tracks.** Follow a reading path with branches, and see what comes next.
 - **Stats.** Pages read per year.
 
