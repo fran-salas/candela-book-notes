@@ -14,19 +14,13 @@
 
 A free book notes app for your phone and PC.<br>
 Import your Kindle highlights, draw mind maps, write summaries, and see how your books connect through a beautiful graph.<br>
-It's private, syncs between your devices for free and has an offline mode.
+It's private, syncs between your devices with an offline mode.
 
 [Try the demo](https://fran-salas.github.io/candela-book-notes/?demo) · [Open the app](https://fran-salas.github.io/candela-book-notes/) · [Get your own copy](#get-your-own-copy)
 
 <img src="docs/images/hero.png" alt="The map on a PC and the notes of a book on a phone">
 
 </div>
-
-## What's new in 1.5
-
-- Chapters are sorted by number. Chapter 1 goes before Chapter 2 even if you add it later.
-- A book is now To read, Reading or Read. Books with an older status are changed for you, and your tracks keep their progress.
-- Dark Mode is on by default. You can turn it off in Options.
 
 ## Contents
 
